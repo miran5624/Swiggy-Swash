@@ -152,9 +152,9 @@ export function OrderPage() {
   }
 
   function itemName(row: OrderItemRow): string {
-    if (!row.menu_items) return 'Demo item';
+    if (!row.menu_items) return 'Menu item';
     return Array.isArray(row.menu_items)
-      ? (row.menu_items[0]?.name ?? 'Demo item')
+      ? (row.menu_items[0]?.name ?? 'Menu item')
       : row.menu_items.name;
   }
 
@@ -169,7 +169,7 @@ export function OrderPage() {
 
   return (
     <MobileShell accentBg hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
       <BrutalToast
         message={toast?.message ?? null}
         tone={toast?.tone ?? 'neutral'}
@@ -293,7 +293,7 @@ export function OrderPage() {
 
             {/* Bill breakdown */}
             <BrutalCard className="bd-stack">
-              <p className="nb-eyebrow">Order summary (demo data · simulated payment)</p>
+              <p className="nb-eyebrow">Order summary · Simulated payment</p>
               {orderItems.map((row) => (
                 <div key={row.id} className="bd-summary-row">
                   <span>

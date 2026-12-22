@@ -123,11 +123,30 @@ select:focus {
   max-width: 430px;
   margin: 0 auto;
   min-height: 100dvh;
-  background: var(--surface-parchment);
+  background: var(--accent-orange);
   display: flex;
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom);
   overflow-x: clip;
+}
+
+.nb-bg-layer {
+  position: fixed;
+  inset: 0;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--accent-orange);
+  z-index: 0;
+}
+
+.nb-bg-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.03);
 }
 
 .nb-shell--accent {
@@ -178,21 +197,13 @@ select:focus {
   flex-shrink: 1;
 }
 
-.nb-brand-badge {
+.nb-brand-logo {
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-md);
-  background: var(--accent-orange-dark);
-  color: #ffffff;
-  border: 2px solid var(--ink-black);
-  box-shadow: var(--shadow-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
+  border-radius: 7px;
 }
 
 .nb-brand-title {
@@ -269,12 +280,12 @@ select:focus {
 }
 
 .nb-navitem {
-  height: 64px;
+  height: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   text-decoration: none;
   color: var(--ink-black);
   background: transparent;
@@ -282,9 +293,9 @@ select:focus {
   border-right: 1px solid rgba(13, 13, 13, 0.12);
   border-radius: 0;
   margin: 0;
-  padding: 4px 2px;
+  padding: 2px;
   font: inherit;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -806,6 +817,8 @@ a.nb-pill:active {
 }
 
 .bd-offline-banner {
+  position: relative;
+  z-index: 35;
   background: var(--ink-black);
   color: #ffffff;
   padding: 10px 14px;
@@ -872,16 +885,31 @@ a.nb-pill:active {
 }
 
 .bd-footer-note {
-  margin-top: auto;
-  padding: 8px 14px 16px;
+  margin: auto 14px 12px;
+  padding: 6px 10px;
   text-align: center;
   font-size: 11px;
   font-weight: 700;
   color: var(--ink-black);
+  background: rgba(246, 230, 206, 0.92);
+  border: 2px solid var(--ink-black);
+  border-radius: var(--radius-md);
 }
 
 .nb-shell:not(.nb-shell--accent) .bd-footer-note {
-  color: var(--ink-muted);
+  color: var(--ink-black);
+}
+
+/* Keep standalone headings readable over the patterned app background */
+.bd-page > h2,
+.bd-page > .bd-status-bar > h2 {
+  background: var(--surface-cream);
+  border: 2px solid var(--ink-black);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 4px 10px;
+  display: inline-block;
+  width: fit-content;
 }
 
 /* Student Screen Components (390px mobile-first) */
@@ -1029,7 +1057,7 @@ a.nb-pill:active {
 
 .bd-sticky-bar {
   position: fixed;
-  bottom: calc(64px + env(safe-area-inset-bottom));
+  bottom: calc(48px + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
   max-width: 430px;

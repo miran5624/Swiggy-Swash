@@ -14,8 +14,7 @@ export default defineConfig({
         id: '/',
         name: 'Swiggy Swash',
         short_name: 'Swiggy Swash',
-        description:
-          'Concept prototype for pooled hostel-gate food deliveries at NIT Jamshedpur. Demo data only.',
+        description: 'Pooled hostel-gate food deliveries at NIT Jamshedpur.',
         theme_color: '#ea580c',
         background_color: '#fbf4e9',
         display: 'standalone',
@@ -39,7 +38,7 @@ export default defineConfig({
       },
       workbox: {
         // Cache ONLY static app-shell assets (vite-plugin-pwa auto-adds manifest & manifest icons).
-        globPatterns: ['**/*.{js,css,html,svg}', 'apple-touch-icon.png'],
+        globPatterns: ['**/*.{js,css,html}', 'logo.png', 'apple-touch-icon.png'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /supabase\.co/],
         // NEVER cache Supabase or any network API responses.

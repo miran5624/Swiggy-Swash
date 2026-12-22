@@ -88,7 +88,7 @@ export function EconomicsPage() {
 
   return (
     <MobileShell hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
 
       <main className="bd-page">
         <div className="bd-notice" role="note">

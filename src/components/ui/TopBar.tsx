@@ -6,9 +6,7 @@ import { MenuIcon } from './Icons';
 export function SwiggySwashBrand() {
   return (
     <span className="nb-brand">
-      <span className="nb-brand-badge" aria-hidden="true">
-        SS
-      </span>
+      <img src="/logo.png" alt="" className="nb-brand-logo" width={30} height={30} />
       <span className="nb-brand-title">Swiggy Swash</span>
     </span>
   );
@@ -21,7 +19,7 @@ export interface TopBarProps {
 }
 
 export function TopBar({
-  badgeLabel = 'Concept prototype',
+  badgeLabel = '',
   action,
   onMenuClick,
 }: TopBarProps) {

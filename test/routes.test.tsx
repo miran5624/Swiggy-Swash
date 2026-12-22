@@ -12,53 +12,52 @@ function renderRoute(path: string): string {
 }
 
 describe('Swiggy Swash routes', () => {
-  it('renders student Home screen on / with concept prototype & fee cap labels', () => {
+  it('renders student Home screen on / without concept prototype label', () => {
     const html = renderRoute('/');
     expect(html).toContain('Swiggy Swash');
-    expect(html).toContain('Concept prototype');
-    expect(html).toContain('Demo data');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('simulated');
     expect(html).toContain('Final fee is set at lock');
     expect(html).toContain('nb-topbar');
     expect(html).toContain('nb-bottomnav');
   });
 
-  it('renders student Menu screen on /menu with demo data notice', () => {
+  it('renders student Menu screen on /menu with fake demo data notice', () => {
     const html = renderRoute('/menu');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('demo data');
   });
 
   it('renders student Cart screen on /cart with simulated payment notice', () => {
     const html = renderRoute('/cart');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('Simulated payment');
   });
 
   it('renders student Order screen on /order/:id', () => {
     const html = renderRoute('/order/abc-123');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('nb-shell--accent');
   });
 
   it('renders /rider gated screen', () => {
     const html = renderRoute('/rider');
     expect(html).toContain('Rider');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('PINs are never shown');
   });
 
   it('renders /kitchen gated screen', () => {
     const html = renderRoute('/kitchen');
     expect(html).toContain('Kitchen');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('Delivery PINs are never shown');
   });
 
   it('renders /economics Judge mode screen with assumption labels', () => {
     const html = renderRoute('/economics');
     expect(html).toContain('Judge mode');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
     expect(html).toContain('NOT Swiggy data');
     expect(html).toContain('Standard delivery');
     expect(html).toContain('Swiggy Swash');
@@ -68,6 +67,6 @@ describe('Swiggy Swash routes', () => {
   it('renders fallback for unknown routes', () => {
     const html = renderRoute('/does-not-exist');
     expect(html).toContain('Page not found');
-    expect(html).toContain('Concept prototype');
+    expect(html).not.toMatch(/concept prototype/i);
   });
 });

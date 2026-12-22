@@ -43,18 +43,18 @@ const DEFAULT_ITEMS: BottomNavItem[] = [
 function renderIcon(icon: BottomNavIcon) {
   switch (icon) {
     case 'home':
-      return <HomeIcon size={20} />;
+      return <HomeIcon size={16} />;
     case 'menu':
-      return <MenuIcon size={20} />;
+      return <MenuIcon size={16} />;
     case 'cart':
     case 'order':
-      return <BoxTrackIcon size={20} />;
+      return <BoxTrackIcon size={16} />;
     case 'rider':
-      return <NavigationIcon size={20} />;
+      return <NavigationIcon size={16} />;
     case 'kitchen':
-      return <BuildingIcon size={20} />;
+      return <BuildingIcon size={16} />;
     case 'economics':
-      return <ActivityIcon size={20} />;
+      return <ActivityIcon size={16} />;
   }
 }
 

@@ -194,7 +194,7 @@ export function CartPage() {
 
   return (
     <MobileShell hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
       <BrutalToast
         message={toast?.message ?? null}
         tone={toast?.tone ?? 'neutral'}
@@ -203,7 +203,7 @@ export function CartPage() {
 
       <main className="bd-page">
         <div className="bd-notice" role="note">
-          <strong>Simulated payment</strong> — no real money is charged. Demo data only.
+          <strong>Simulated payment</strong> — no real money is charged.
         </div>
 
         {error ? (
@@ -223,7 +223,7 @@ export function CartPage() {
           <BrutalCard variant="parchment" className="bd-stack">
             <p className="nb-eyebrow">Your cart is empty</p>
             <p className="nb-muted" style={{ margin: 0 }}>
-              Add demo items from a drop window menu to join a hostel-gate batch.
+              Add items from a drop window menu to join a hostel-gate batch.
             </p>
             <Link
               to={windowId ? `/menu?window=${windowId}` : '/menu'}
@@ -261,7 +261,7 @@ export function CartPage() {
             )}
 
             <BrutalCard className="bd-stack">
-              <p className="nb-eyebrow">Items (demo data)</p>
+              <p className="nb-eyebrow">Items</p>
               {lineItems.map(({ item, qty }) => (
                 <div key={item.id} className="bd-menu-row">
                   <div className="bd-menu-info">

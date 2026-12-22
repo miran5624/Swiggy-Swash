@@ -13,11 +13,11 @@ import { RiderPage } from './pages/RiderPage';
 function NotFoundPage() {
   return (
     <MobileShell>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
       <main className="bd-page">
         <BrutalCard>
           <h1>Page not found</h1>
-          <p className="nb-muted">That route does not exist in this Swiggy Swash prototype.</p>
+          <p className="nb-muted">That route does not exist.</p>
           <Link to="/" className="nb-btn nb-btn--primary">
             Back to Home
           </Link>

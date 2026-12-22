@@ -48,8 +48,7 @@ export function NamePromptModal({
     >
       <form onSubmit={(e) => void handleSubmit(e)}>
         <p className="nb-muted" style={{ margin: '0 0 8px' }}>
-          No password needed for this concept prototype. Your name helps the rider confirm your
-          hostel-gate order.
+          No password needed. Your name helps the rider confirm your hostel-gate order.
         </p>
         <BrutalInput
           label="Your name"

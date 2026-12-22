@@ -245,7 +245,6 @@ function KitchenConsole() {
                 <>
                   <div className="bd-status-bar">
                     <h2 style={{ margin: 0 }}>Aggregated restaurant tickets</h2>
-                    <span className="nb-chip">Demo data</span>
                   </div>
 
                   {restaurantTickets.map((ticket) => (
@@ -321,10 +320,10 @@ function KitchenConsole() {
 export function KitchenPage() {
   return (
     <MobileShell hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
       <main className="bd-page">
         <div className="bd-notice" role="note">
-          Kitchen view (admin) · Demo data · Delivery PINs are never shown here
+          Kitchen view (admin) · Delivery PINs are never shown here
         </div>
         <SectionHeaderBox>Kitchen</SectionHeaderBox>
         <DemoRoleGate requiredRole="admin" title="Kitchen Admin Access">

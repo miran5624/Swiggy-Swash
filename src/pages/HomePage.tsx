@@ -21,8 +21,8 @@ import { useWindowStats } from '../lib/useWindowStats';
 import { useArrivalAlerts } from '../lib/useArrivalAlerts';
 
 const MORE_LINKS = [
-  { path: '/menu', label: 'Menu (demo data)' },
-  { path: '/cart', label: 'Cart (simulated payment)' },
+  { path: '/menu', label: 'Menu' },
+  { path: '/cart', label: 'Cart' },
   { path: '/rider', label: 'Rider view' },
   { path: '/kitchen', label: 'Kitchen view' },
   { path: '/economics', label: 'Unit economics' },
@@ -179,7 +179,7 @@ export function HomePage() {
 
   return (
     <MobileShell accentBg hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" onMenuClick={() => setSheetOpen(true)} />
+      <TopBar onMenuClick={() => setSheetOpen(true)} />
       <BrutalToast
         message={toast?.message ?? null}
         tone={toast?.tone ?? 'neutral'}
@@ -188,7 +188,7 @@ export function HomePage() {
 
       <main className="bd-page">
         <div className="bd-notice" role="note">
-          NIT Jamshedpur pooled drops · Demo data · Payments are simulated
+          NIT Jamshedpur pooled drops · Payments are simulated
         </div>
 
         {activeOrderAlerts.map(({ alert, orderId }) => (
@@ -317,10 +317,10 @@ export function HomePage() {
                     </div>
                     <span
                       className={`nb-pill ${isClosed
-                          ? ''
-                          : countdown.locksSoon
-                            ? 'nb-pill--sand'
-                            : 'nb-pill--emerald'
+                        ? ''
+                        : countdown.locksSoon
+                          ? 'nb-pill--sand'
+                          : 'nb-pill--emerald'
                         }`}
                     >
                       {isClosed ? 'Closed' : countdown.locksSoon ? 'Locks soon' : 'Open'}
@@ -377,7 +377,7 @@ export function HomePage() {
       </main>
 
       <footer className="bd-footer-note">
-        Swiggy Swash — Concept prototype · Demo data · Simulated payments
+        Swiggy Swash
       </footer>
 
       <BottomNav activeId="home" />
@@ -390,7 +390,7 @@ export function HomePage() {
         }}
       />
 
-      <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Prototype routes">
+      <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Navigation">
         <ul className="bd-route-list">
           {MORE_LINKS.map((link) => (
             <li key={link.path}>

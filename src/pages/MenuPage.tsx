@@ -177,7 +177,7 @@ export function MenuPage() {
 
   return (
     <MobileShell hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
 
       <main className="bd-page" style={cartItemCount > 0 ? { paddingBottom: 80 } : undefined}>
         <div className="bd-notice" role="note">
@@ -250,7 +250,6 @@ export function MenuPage() {
                   <BrutalCard key={rest.id} className="bd-stack">
                     <div className="bd-status-bar">
                       <h2 style={{ margin: 0 }}>{rest.name}</h2>
-                      <span className="nb-chip">Demo data</span>
                     </div>
 
                     <div>

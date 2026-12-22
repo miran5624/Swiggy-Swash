@@ -304,13 +304,12 @@ function RiderConsole() {
                 <div className="bd-status-bar">
                   <strong>{progress.label}</strong>
                   <span
-                    className={`nb-pill ${
-                      manifest.status === 'delivered'
+                    className={`nb-pill ${manifest.status === 'delivered'
                         ? 'nb-pill--emerald'
                         : isWindowLocked
                           ? 'nb-pill--sand'
                           : ''
-                    }`}
+                      }`}
                   >
                     {formatOrderStatusLabel(manifest.status)}
                   </span>
@@ -324,11 +323,10 @@ function RiderConsole() {
                   aria-valuenow={progress.percent}
                 >
                   <div
-                    className={`bd-meter-fill ${
-                      progress.total > 0 && progress.delivered === progress.total
+                    className={`bd-meter-fill ${progress.total > 0 && progress.delivered === progress.total
                         ? 'bd-meter-fill--emerald'
                         : ''
-                    }`}
+                      }`}
                     style={{ width: `${progress.percent}%` }}
                   />
                 </div>
@@ -470,10 +468,11 @@ function RiderConsole() {
 export function RiderPage() {
   return (
     <MobileShell hasBottomNav>
-      <TopBar badgeLabel="Concept prototype" />
+      <TopBar />
+
       <main className="bd-page">
         <div className="bd-notice" role="note">
-          Rider view · Demo data · PINs are never shown on rider screens
+          Rider view · PINs are never shown on rider screens
         </div>
         <SectionHeaderBox>Rider</SectionHeaderBox>
         <DemoRoleGate requiredRole="rider" title="Rider Access">

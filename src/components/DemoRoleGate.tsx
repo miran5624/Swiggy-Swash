@@ -89,7 +89,7 @@ export function DemoRoleGate({ requiredRole, title, children }: DemoRoleGateProp
   return (
     <>
       <BrutalCard className="bd-stack">
-        <p className="nb-eyebrow">Protected demo view · {requiredRole.toUpperCase()} role</p>
+        <p className="nb-eyebrow">Protected · {requiredRole.toUpperCase()} role</p>
         <h2 style={{ margin: 0 }}>{title}</h2>
 
         {!session?.user ? (

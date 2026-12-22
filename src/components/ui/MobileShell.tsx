@@ -31,11 +31,14 @@ export function MobileShell({
 
   return (
     <div className={classes}>
+      <div className="nb-bg-layer" aria-hidden="true">
+        <img src="/app%20bakcround.png" alt="" />
+      </div>
       <OfflineBanner />
       <div
         className="nb-content"
         style={
-          hasBottomNav ? { paddingBottom: 'calc(76px + env(safe-area-inset-bottom))' } : undefined
+          hasBottomNav ? { paddingBottom: 'calc(60px + env(safe-area-inset-bottom))' } : undefined
         }
       >
         {children}
