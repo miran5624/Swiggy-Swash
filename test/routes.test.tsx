@@ -55,12 +55,14 @@ describe('Batch Drop routes', () => {
     expect(html).toContain('Delivery PINs are never shown');
   });
 
-  it('renders /economics placeholder with concept prototype label', () => {
+  it('renders /economics Judge mode screen with assumption labels', () => {
     const html = renderRoute('/economics');
-    expect(html).toContain('Economics');
+    expect(html).toContain('Judge mode');
     expect(html).toContain('Concept prototype');
-    expect(html).toContain('Demo data');
-    expect(html).toContain('Simulated payments');
+    expect(html).toContain('NOT Swiggy data');
+    expect(html).toContain('Standard delivery');
+    expect(html).toContain('Batch Drop');
+    expect(html).toContain('Break-even batch size');
   });
 
   it('renders fallback for unknown routes', () => {

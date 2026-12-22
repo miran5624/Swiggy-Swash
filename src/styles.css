@@ -1071,6 +1071,123 @@ a.nb-pill:active {
   gap: 10px;
 }
 
+/* Economics / Judge mode */
+.bd-econ-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .bd-econ-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bd-breakeven-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .bd-breakeven-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bd-stat-box {
+  background: var(--surface-parchment);
+  border: 2px solid var(--ink-black);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.bd-stat-box strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.bd-econ-neg {
+  color: #b91c1c;
+  font-weight: 800;
+}
+
+.bd-econ-pos {
+  color: var(--accent-emerald);
+  font-weight: 800;
+}
+
+.bd-sliders-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .bd-sliders-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+}
+
+.bd-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bd-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bd-slider-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bd-assumption-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--accent-orange-soft);
+  border: 1px solid var(--ink-black);
+  border-radius: 4px;
+  padding: 0 4px;
+  vertical-align: middle;
+}
+
+.bd-slider-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-orange-dark);
+  white-space: nowrap;
+}
+
+.bd-range {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent-orange);
+  cursor: pointer;
+}
+
+.bd-range:focus {
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
