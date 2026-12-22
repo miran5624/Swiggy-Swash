@@ -3,6 +3,7 @@ import migrationSql from '../supabase/migrations/20261222000100_init_schema.sql?
 import rpcSql from '../supabase/migrations/20261222000200_rpc_functions.sql?raw';
 import realtimeSql from '../supabase/migrations/20261222000300_realtime_window_counts.sql?raw';
 import opsSql from '../supabase/migrations/20261222000400_ops_and_arrival_alert.sql?raw';
+import demoPanelSql from '../supabase/migrations/20261222000500_demo_panel.sql?raw';
 import seedSql from '../supabase/seed.sql?raw';
 import sqlTests from '../supabase/tests/rpc_and_rls.test.sql?raw';
 
@@ -178,5 +179,30 @@ describe('Supabase RPC functions & SQL test suite invariants', () => {
     const payloadMatch = alertBody.match(/v_payload := jsonb_build_object\([\s\S]*?\);/);
     const payload = payloadMatch?.[0] ?? '';
     expect(payload).not.toMatch(/user_id|order_id|'pin'|student/i);
+  });
+
+  it('guards admin demo panel RPCs and never deletes non-demo accounts or orders', () => {
+    for (const fn of [
+      'admin_create_demo_window',
+      'admin_add_demo_student',
+      'admin_reset_demo_data',
+    ]) {
+      const fnMatch = demoPanelSql.match(
+        new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`),
+      );
+      expect(fnMatch).not.toBeNull();
+      const body = fnMatch?.[0] ?? '';
+      expect(body).toContain('security definer');
+      expect(body).toContain('set search_path =');
+      expect(body).toContain('auth.uid()');
+      expect(body).toContain("v_role is distinct from 'admin'");
+      expect(demoPanelSql).toContain(`revoke all on function public.${fn}`);
+    }
+
+    expect(demoPanelSql).toContain("interval '23 minutes'");
+    expect(demoPanelSql).toContain('is_demo = true');
+    expect(demoPanelSql).toContain("email like 'sim-%@demo.invalid'");
+    expect(demoPanelSql).toContain('o.is_demo = false');
+    expect(demoPanelSql).not.toMatch(/return jsonb_build_object\([\s\S]*?'pin'/i);
   });
 });

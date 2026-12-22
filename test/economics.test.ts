@@ -75,7 +75,8 @@ describe('calculateEconomics', () => {
       ...DEFAULT_ECONOMICS_INPUTS,
       avgOrderValuePaise: 6000,
       commissionPercent: 5, // Rs 3
-      batchPayoutPaise: 20000, // Rs 200
+      soloRiderPayoutPaise: 1000, // Rs 6.67 / order at 1.5 orders/trip
+      batchPayoutPaise: 20000, // Rs 200 (still Rs 10/order at 20 orders)
       feeTiers: [
         { minOrders: 1, feePaise: 0 },
         { minOrders: 5, feePaise: 0 },

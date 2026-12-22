@@ -8,7 +8,7 @@
   --accent-orange-soft: #ffedd5;
   --surface-cream: #f6e6ce;
   --surface-parchment: #fbf4e9;
-  --accent-emerald: #168a5b;
+  --accent-emerald: #12714a;
   --accent-pine: #14533c;
   --accent-sand: #c89b54;
   --ink-black: #0d0d0d;
@@ -127,6 +127,7 @@ select:focus {
   display: flex;
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: clip;
 }
 
 .nb-shell--accent {
@@ -181,7 +182,7 @@ select:focus {
   width: 30px;
   height: 30px;
   border-radius: var(--radius-md);
-  background: var(--accent-orange);
+  background: var(--accent-orange-dark);
   color: #ffffff;
   border: 2px solid var(--ink-black);
   box-shadow: var(--shadow-sm);
@@ -201,6 +202,21 @@ select:focus {
   white-space: nowrap;
 }
 
+@media (max-width: 380px) {
+  .nb-topbar {
+    padding: 0 8px;
+  }
+
+  .nb-brand-title {
+    font-size: 14.5px;
+  }
+
+  .nb-topbar-actions .nb-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}
+
 .nb-topbar-actions {
   display: flex;
   align-items: center;
@@ -218,8 +234,8 @@ select:focus {
   box-shadow: none;
   padding: 4px;
   margin: 0;
-  min-height: 36px;
-  min-width: 36px;
+  min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -277,7 +293,7 @@ select:focus {
 }
 
 .nb-navitem--active {
-  background: var(--accent-orange);
+  background: var(--accent-orange-dark);
   color: #ffffff;
 }
 
@@ -349,7 +365,7 @@ select:focus {
 }
 
 .nb-btn--primary:hover:not(:disabled) {
-  background: var(--accent-orange);
+  background: var(--accent-orange-dark);
   color: #ffffff;
 }
 
@@ -403,7 +419,7 @@ a.nb-pill:active {
 }
 
 .nb-pill--orange {
-  background: var(--accent-orange);
+  background: var(--accent-orange-dark);
   color: #ffffff;
 }
 
@@ -537,12 +553,14 @@ a.nb-pill:active {
 .nb-pin-row {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   margin: 12px 0 16px;
 }
 
 .nb-pin-box {
   width: 52px;
+  max-width: 52px;
+  flex: 1 1 0;
   height: 54px;
   margin: 0;
   padding: 0;
@@ -678,7 +696,9 @@ a.nb-pill:active {
 
 .nb-close-pill {
   padding: 4px 6px;
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -736,9 +756,13 @@ a.nb-pill:active {
   border: 0;
   box-shadow: none;
   color: inherit;
-  min-height: auto;
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
-  margin: 0;
+  margin: -6px -6px -6px 0;
   cursor: pointer;
 }
 
@@ -775,6 +799,18 @@ a.nb-pill:active {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink-black);
+  overflow-wrap: anywhere;
+}
+
+.bd-offline-banner {
+  background: var(--ink-black);
+  color: #ffffff;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 2px solid var(--accent-orange-bright);
+  overflow-wrap: anywhere;
 }
 
 .bd-row-wrap {
@@ -854,9 +890,9 @@ a.nb-pill:active {
 
 .bd-gate-tab {
   min-height: 44px;
-  padding: 8px 6px;
+  padding: 8px 4px;
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   color: var(--ink-black);
   background: var(--surface-cream);
@@ -866,6 +902,7 @@ a.nb-pill:active {
   cursor: pointer;
   touch-action: manipulation;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .bd-gate-tab--active {
@@ -944,8 +981,12 @@ a.nb-pill:active {
 
 .bd-actions-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
+}
+
+.bd-actions-row > * {
+  min-width: 0;
 }
 
 .bd-menu-row {
@@ -1001,6 +1042,10 @@ a.nb-pill:active {
   gap: 10px;
 }
 
+.bd-sticky-bar > div {
+  min-width: 0;
+}
+
 .bd-summary-row {
   display: flex;
   align-items: center;
@@ -1018,7 +1063,9 @@ a.nb-pill:active {
 }
 
 .nb-pin-box--lg {
-  width: 60px;
+  width: auto;
+  flex: 1;
+  max-width: 60px;
   height: 68px;
   font-size: 32px;
   font-weight: 800;
@@ -1066,6 +1113,7 @@ a.nb-pill:active {
   box-shadow: var(--shadow-md);
   padding: 12px 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1176,11 +1224,12 @@ a.nb-pill:active {
 
 .bd-range {
   width: 100%;
+  min-height: 32px;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  accent-color: var(--accent-orange);
+  accent-color: var(--accent-orange-dark);
   cursor: pointer;
 }
 

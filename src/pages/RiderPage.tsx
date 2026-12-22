@@ -393,11 +393,14 @@ function RiderConsole() {
                           <strong>
                             Bag #{bag.bag_number} · {bag.student_first_name}
                           </strong>
-                          <span
-                            className={`nb-pill ${isDelivered ? 'nb-pill--emerald' : 'nb-pill--orange'}`}
-                          >
-                            {isDelivered ? 'Delivered' : 'Tap for PIN'}
-                          </span>
+                          <div className="bd-chip-row">
+                            {bag.is_demo && <span className="nb-chip">Simulated</span>}
+                            <span
+                              className={`nb-pill ${isDelivered ? 'nb-pill--emerald' : 'nb-pill--orange'}`}
+                            >
+                              {isDelivered ? 'Delivered' : 'Tap for PIN'}
+                            </span>
+                          </div>
                         </div>
                         <div className="nb-muted" style={{ textAlign: 'left' }}>
                           {bag.items.map((it) => `${it.quantity}× ${it.item_name}`).join(', ')}

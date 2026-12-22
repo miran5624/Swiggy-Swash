@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DemoPanel } from '../components/DemoPanel';
 import { DemoRoleGate } from '../components/DemoRoleGate';
 import {
   BottomNav,
@@ -164,128 +165,153 @@ function KitchenConsole() {
           <BrutalSkeleton height={80} />
           <BrutalSkeleton height={160} />
         </div>
-      ) : windows.length === 0 ? (
-        <BrutalCard variant="parchment">
-          <p className="nb-muted" style={{ margin: 0 }}>
-            No drop windows scheduled yet.
-          </p>
-        </BrutalCard>
       ) : (
         <>
-          <BrutalCard className="bd-stack">
-            <BrutalSelect
-              label="Select gate & drop window"
-              value={selectedWindowId}
-              onChange={(e) => setSelectedWindowId(e.target.value)}
-            >
-              {windows.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {gateNameById[w.gate_id] ?? 'Gate'} · {formatDropTimeIst(w.drop_at, nowMs)} (
-                  {formatOrderStatusLabel(w.status)})
-                </option>
-              ))}
-            </BrutalSelect>
-
-            {manifest && (
-              <>
-                <div className="bd-status-bar">
-                  <span
-                    className={`nb-pill ${
-                      manifest.status === 'open'
-                        ? 'nb-pill--emerald'
-                        : manifest.status === 'delivered'
-                          ? 'nb-pill--pine'
-                          : 'nb-pill--sand'
-                    }`}
-                  >
-                    {formatOrderStatusLabel(manifest.status)}
-                  </span>
-                  <span className="bd-window-meta">
-                    {manifest.bags.length} {manifest.bags.length === 1 ? 'bag' : 'bags'}
-                    {isOpen && countdown ? ` · ${countdown.label}` : ''}
-                    {uniformFinalFee !== null ? ` · Fee ${formatRupees(uniformFinalFee)}` : ''}
-                  </span>
-                </div>
-
-                <div className="bd-actions-row">
-                  <BrutalButton
-                    variant={isOpen ? 'primary' : 'secondary'}
-                    disabled={!isOpen || locking}
-                    onClick={() => void handleLockWindow()}
-                  >
-                    {locking ? 'Locking...' : isOpen ? 'Lock window' : 'Window locked'}
-                  </BrutalButton>
-                  <BrutalButton
-                    variant="secondary"
-                    disabled={manifestLoading}
-                    onClick={() => void loadManifest(manifest.window_id)}
-                  >
-                    Refresh
-                  </BrutalButton>
-                </div>
-              </>
-            )}
-          </BrutalCard>
-
-          {manifestLoading ? (
-            <div className="bd-stack">
-              <BrutalSkeleton height={130} />
-              <BrutalSkeleton height={130} />
-            </div>
-          ) : !manifest || manifest.bags.length === 0 ? (
+          {windows.length === 0 ? (
             <BrutalCard variant="parchment">
               <p className="nb-muted" style={{ margin: 0 }}>
-                No active orders in this drop window yet.
+                No drop windows scheduled yet. Use the Demo panel below to create one.
               </p>
             </BrutalCard>
           ) : (
             <>
-              <div className="bd-status-bar">
-                <h2 style={{ margin: 0 }}>Aggregated restaurant tickets</h2>
-                <span className="nb-chip">Demo data</span>
-              </div>
+              <BrutalCard className="bd-stack">
+                <BrutalSelect
+                  label="Select gate & drop window"
+                  value={selectedWindowId}
+                  onChange={(e) => setSelectedWindowId(e.target.value)}
+                >
+                  {windows.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {gateNameById[w.gate_id] ?? 'Gate'} · {formatDropTimeIst(w.drop_at, nowMs)} (
+                      {formatOrderStatusLabel(w.status)})
+                    </option>
+                  ))}
+                </BrutalSelect>
 
-              {restaurantTickets.map((ticket) => (
-                <BrutalCard key={ticket.restaurant_id} className="bd-stack">
-                  <div className="bd-status-bar">
-                    <div style={{ fontWeight: 800, fontSize: 15 }}>{ticket.restaurant_name}</div>
-                    <span className="nb-pill nb-pill--orange">{ticket.total_quantity} items</span>
-                  </div>
-                  <div>
-                    {ticket.items.map((item) => (
-                      <div key={item.menu_item_id} className="bd-summary-row">
-                        <span>{item.item_name}</span>
-                        <strong>× {item.quantity}</strong>
-                      </div>
-                    ))}
-                  </div>
-                </BrutalCard>
-              ))}
-
-              <h2 style={{ margin: '6px 0 0' }}>Bag list ({manifest.bags.length})</h2>
-              <div className="bd-stack">
-                {manifest.bags.map((bag) => (
-                  <BrutalCard key={bag.order_id} variant="parchment" className="bd-stack">
+                {manifest && (
+                  <>
                     <div className="bd-status-bar">
-                      <strong>
-                        Bag #{bag.bag_number} · {bag.student_first_name}
-                      </strong>
                       <span
                         className={`nb-pill ${
-                          bag.status === 'delivered' ? 'nb-pill--emerald' : 'nb-pill--sand'
+                          manifest.status === 'open'
+                            ? 'nb-pill--emerald'
+                            : manifest.status === 'delivered'
+                              ? 'nb-pill--pine'
+                              : 'nb-pill--sand'
                         }`}
                       >
-                        {formatOrderStatusLabel(bag.status)}
+                        {formatOrderStatusLabel(manifest.status)}
+                      </span>
+                      <span className="bd-window-meta">
+                        {manifest.bags.length} {manifest.bags.length === 1 ? 'bag' : 'bags'}
+                        {isOpen && countdown ? ` · ${countdown.label}` : ''}
+                        {uniformFinalFee !== null ? ` · Fee ${formatRupees(uniformFinalFee)}` : ''}
                       </span>
                     </div>
-                    <div className="nb-muted">
-                      {bag.items.map((it) => `${it.quantity}× ${it.item_name}`).join(', ')}
+
+                    <div className="bd-actions-row">
+                      <BrutalButton
+                        variant={isOpen ? 'primary' : 'secondary'}
+                        disabled={!isOpen || locking}
+                        onClick={() => void handleLockWindow()}
+                      >
+                        {locking ? 'Locking...' : isOpen ? 'Lock window' : 'Window locked'}
+                      </BrutalButton>
+                      <BrutalButton
+                        variant="secondary"
+                        disabled={manifestLoading}
+                        onClick={() => void loadManifest(manifest.window_id)}
+                      >
+                        Refresh
+                      </BrutalButton>
                     </div>
-                  </BrutalCard>
-                ))}
-              </div>
+                  </>
+                )}
+              </BrutalCard>
+
+              {manifestLoading ? (
+                <div className="bd-stack">
+                  <BrutalSkeleton height={130} />
+                  <BrutalSkeleton height={130} />
+                </div>
+              ) : !manifest || manifest.bags.length === 0 ? (
+                <BrutalCard variant="parchment">
+                  <p className="nb-muted" style={{ margin: 0 }}>
+                    No active orders in this drop window yet.
+                  </p>
+                </BrutalCard>
+              ) : (
+                <>
+                  <div className="bd-status-bar">
+                    <h2 style={{ margin: 0 }}>Aggregated restaurant tickets</h2>
+                    <span className="nb-chip">Demo data</span>
+                  </div>
+
+                  {restaurantTickets.map((ticket) => (
+                    <BrutalCard key={ticket.restaurant_id} className="bd-stack">
+                      <div className="bd-status-bar">
+                        <div style={{ fontWeight: 800, fontSize: 15 }}>{ticket.restaurant_name}</div>
+                        <span className="nb-pill nb-pill--orange">
+                          {ticket.total_quantity} items
+                        </span>
+                      </div>
+                      <div>
+                        {ticket.items.map((item) => (
+                          <div key={item.menu_item_id} className="bd-summary-row">
+                            <span>{item.item_name}</span>
+                            <strong>× {item.quantity}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </BrutalCard>
+                  ))}
+
+                  <h2 style={{ margin: '6px 0 0' }}>Bag list ({manifest.bags.length})</h2>
+                  <div className="bd-stack">
+                    {manifest.bags.map((bag) => (
+                      <BrutalCard key={bag.order_id} variant="parchment" className="bd-stack">
+                        <div className="bd-status-bar">
+                          <strong>
+                            Bag #{bag.bag_number} · {bag.student_first_name}
+                          </strong>
+                          <div className="bd-chip-row">
+                            {bag.is_demo && <span className="nb-chip">Simulated</span>}
+                            <span
+                              className={`nb-pill ${
+                                bag.status === 'delivered' ? 'nb-pill--emerald' : 'nb-pill--sand'
+                              }`}
+                            >
+                              {formatOrderStatusLabel(bag.status)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="nb-muted">
+                          {bag.items.map((it) => `${it.quantity}× ${it.item_name}`).join(', ')}
+                        </div>
+                      </BrutalCard>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           )}
+
+          <DemoPanel
+            gates={gates}
+            selectedWindowId={selectedWindowId}
+            selectedWindowOpen={Boolean(isOpen)}
+            onWindowCreated={async (newId) => {
+              await loadWindows();
+              setSelectedWindowId(newId);
+              await loadManifest(newId);
+            }}
+            onDataChanged={async () => {
+              await loadWindows();
+              if (selectedWindowId) await loadManifest(selectedWindowId);
+            }}
+            onNotify={(message, tone) => setToast({ message, tone })}
+          />
         </>
       )}
     </>

@@ -15,6 +15,7 @@ export interface ManifestBag {
   status: OrderStatus;
   food_total_paise: number;
   final_fee_paise: number | null;
+  is_demo?: boolean;
   created_at: string;
   items: ManifestItem[];
 }

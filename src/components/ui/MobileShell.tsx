@@ -1,5 +1,6 @@
 // Adapted from Aashray (RaahatSetu) — MIT License. See THIRD_PARTY_NOTICES.md.
 import type { ReactNode } from 'react';
+import { OfflineBanner } from '../OfflineBanner';
 
 export interface MobileShellProps {
   children: ReactNode;
@@ -30,6 +31,7 @@ export function MobileShell({
 
   return (
     <div className={classes}>
+      <OfflineBanner />
       <div
         className="nb-content"
         style={
