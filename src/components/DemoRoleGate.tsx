@@ -95,8 +95,7 @@ export function DemoRoleGate({ requiredRole, title, children }: DemoRoleGateProp
         {!session?.user ? (
           <>
             <p className="nb-muted" style={{ margin: 0 }}>
-              Sign in anonymously first, then enter the demo {requiredRole} passcode set in your
-              Supabase database.
+              Sign in anonymously first, then use <code>1234</code> as the demo access key.
             </p>
             <BrutalButton variant="primary" fullWidth onClick={openNameModal}>
               Sign in with your name
@@ -106,16 +105,16 @@ export function DemoRoleGate({ requiredRole, title, children }: DemoRoleGateProp
           <form onSubmit={(e) => void handleClaim(e)} className="bd-stack">
             <p className="nb-muted" style={{ margin: 0 }}>
               Signed in as <strong>{profile?.name ?? 'Student'}</strong> (current role:{' '}
-              <code>{profile?.role ?? 'student'}</code>). Enter the demo {requiredRole} passcode
-              configured in Supabase SQL.
+              <code>{profile?.role ?? 'student'}</code>). Use <code>1234</code> as the demo access
+              key.
             </p>
             <BrutalInput
-              label={`Demo ${requiredRole} passcode`}
+              label={`Demo ${requiredRole} access key`}
               type="password"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               error={error ?? undefined}
-              placeholder="Enter passcode"
+              placeholder="Enter 1234"
               autoComplete="off"
               required
             />
