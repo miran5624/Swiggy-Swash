@@ -37,4 +37,30 @@ describe('Batch Drop placeholder routes', () => {
     expect(html).toContain('Page not found');
     expect(html).toContain('Concept prototype');
   });
+
+  it('renders the UI component sample screen on /', () => {
+    const html = renderRoute('/');
+    for (const token of [
+      'nb-shell--accent',
+      'nb-topbar',
+      'nb-bottomnav',
+      'nb-card',
+      'nb-card--parchment',
+      'nb-card--dashed',
+      'nb-btn--primary',
+      'nb-btn--success',
+      'nb-btn--pine',
+      'nb-btn--secondary',
+      'nb-btn--danger',
+      'nb-pill--orange',
+      'nb-chip',
+      'nb-section-header',
+      'nb-tile-grid',
+      'nb-inline-row',
+      'nb-stepper',
+      'nb-skeleton',
+    ]) {
+      expect(html).toContain(token);
+    }
+  });
 });

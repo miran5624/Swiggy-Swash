@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 
 export interface MobileShellProps {
   children: ReactNode;
+  /** Render the solid orange accent background behind cream cards (Home-style frame). */
+  accentBg?: boolean;
   /** Allow wider layout on desktop (e.g. economics or kitchen dashboard). */
   wide?: boolean;
   /** Extra padding at bottom when a fixed BottomNav is shown. */
@@ -12,11 +14,17 @@ export interface MobileShellProps {
 
 export function MobileShell({
   children,
+  accentBg = false,
   wide = false,
   hasBottomNav = false,
   className = '',
 }: MobileShellProps) {
-  const classes = ['nb-shell', wide ? 'nb-shell--wide' : '', className]
+  const classes = [
+    'nb-shell',
+    accentBg ? 'nb-shell--accent' : '',
+    wide ? 'nb-shell--wide' : '',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -24,7 +32,9 @@ export function MobileShell({
     <div className={classes}>
       <div
         className="nb-content"
-        style={hasBottomNav ? { paddingBottom: 'calc(76px + env(safe-area-inset-bottom))' } : undefined}
+        style={
+          hasBottomNav ? { paddingBottom: 'calc(76px + env(safe-area-inset-bottom))' } : undefined
+        }
       >
         {children}
       </div>
