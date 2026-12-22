@@ -1,66 +1,171 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { FeeMeter } from '../components/FeeMeter';
+import { NamePromptModal } from '../components/NamePromptModal';
 import {
-  ActivityIcon,
   BottomNav,
   BottomSheet,
-  BoxTrackIcon,
   BrutalButton,
   BrutalCard,
-  BrutalInput,
-  BrutalModal,
-  BrutalSelect,
   BrutalSkeleton,
-  BrutalStepper,
-  BrutalTextarea,
   BrutalToast,
-  MenuIcon,
   MobileShell,
-  NavigationIcon,
-  SectionHeaderBox,
   TopBar,
 } from '../components/ui';
+import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
+import { useAuth } from '../lib/auth';
+import { formatCountdown, formatDropTimeIst, formatRupees } from '../lib/format';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import type { DropWindow, FeeTier, Gate } from '../lib/types';
+import { useWindowStats } from '../lib/useWindowStats';
 
-const PROTOTYPE_ROUTES = [
-  { path: '/', label: 'UI Sample (Home)' },
+const MORE_LINKS = [
   { path: '/menu', label: 'Menu (demo data)' },
   { path: '/cart', label: 'Cart (simulated payment)' },
-  { path: '/order/demo-001', label: 'Order status (/order/:id)' },
   { path: '/rider', label: 'Rider view' },
   { path: '/kitchen', label: 'Kitchen view' },
   { path: '/economics', label: 'Unit economics' },
 ];
 
 export function HomePage() {
-  const [qty, setQty] = useState(2);
-  const [gate, setGate] = useState('Hostel-J');
-  const [orderLookup, setOrderLookup] = useState('BD-1042');
-  const [modalOpen, setModalOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { session, profile, needsNamePrompt, nameModalOpen, openNameModal, closeNameModal } =
+    useAuth();
+
+  const [gates, setGates] = useState<Gate[]>([]);
+  const [windows, setWindows] = useState<DropWindow[]>([]);
+  const [tiers, setTiers] = useState<FeeTier[]>([]);
+  const [myOrderByWindow, setMyOrderByWindow] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [error, setError] = useState<string | null>(
+    isSupabaseConfigured
+      ? null
+      : 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.',
+  );
+  const [selectedGateName, setSelectedGateName] = useState<string>(searchParams.get('gate') ?? '');
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [toast, setToast] = useState<{
-    message: string;
-    tone: 'neutral' | 'success' | 'error';
-  } | null>(null);
-  const [pinDigits, setPinDigits] = useState<string[]>(['4', '8', '2', '9']);
-  const pinRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [toast, setToast] = useState<{ message: string; tone: 'neutral' | 'success' | 'error' } | null>(
+    null,
+  );
+  const [dismissedAutoPrompt, setDismissedAutoPrompt] = useState(false);
 
-  function handlePinChange(index: number, raw: string) {
-    const d = raw.replace(/\D/g, '').slice(-1);
-    setPinDigits((prev) => {
-      const next = [...prev];
-      next[index] = d;
-      return next;
+  const highlightWindowId = searchParams.get('window');
+
+  // Tick every second for smooth lock countdowns
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const loadCatalog = useCallback(async () => {
+    if (!supabase) return;
+    setLoading(true);
+    setError(null);
+
+    const [gatesRes, windowsRes, tiersRes] = await Promise.all([
+      supabase.from('gates').select('id, name').order('name'),
+      supabase
+        .from('drop_windows')
+        .select('id, gate_id, cluster, drop_at, lock_at, status')
+        .order('drop_at', { ascending: true }),
+      supabase.from('fee_tiers').select('id, min_orders, fee_paise').order('min_orders'),
+    ]);
+
+    if (gatesRes.error || windowsRes.error || tiersRes.error) {
+      setError(
+        gatesRes.error?.message ??
+          windowsRes.error?.message ??
+          tiersRes.error?.message ??
+          'Failed to load drop windows.',
+      );
+      setLoading(false);
+      return;
+    }
+
+    const loadedGates = (gatesRes.data ?? []) as Gate[];
+    const loadedWindows = (windowsRes.data ?? []) as DropWindow[];
+    const loadedTiers = (tiersRes.data ?? []) as FeeTier[];
+
+    setGates(loadedGates);
+    setWindows(loadedWindows);
+    setTiers(loadedTiers);
+
+    setSelectedGateName((prev) => {
+      const fromParam = searchParams.get('gate');
+      if (fromParam && loadedGates.some((g) => g.name === fromParam)) return fromParam;
+      if (highlightWindowId) {
+        const w = loadedWindows.find((x) => x.id === highlightWindowId);
+        const g = w ? loadedGates.find((x) => x.id === w.gate_id) : undefined;
+        if (g) return g.name;
+      }
+      if (prev && loadedGates.some((g) => g.name === prev)) return prev;
+      return loadedGates[0]?.name ?? '';
     });
-    if (d && index < 3) {
-      pinRefs.current[index + 1]?.focus();
+
+    setLoading(false);
+  }, [highlightWindowId, searchParams]);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  // Load caller's active orders so they can jump straight to /order/:id
+  useEffect(() => {
+    if (!supabase || !session?.user) {
+      setMyOrderByWindow({});
+      return;
     }
+    let active = true;
+    void supabase
+      .from('orders')
+      .select('id, window_id, status')
+      .eq('user_id', session.user.id)
+      .neq('status', 'cancelled')
+      .then(({ data }) => {
+        if (!active || !data) return;
+        const map: Record<string, string> = {};
+        for (const row of data as Array<{ id: string; window_id: string }>) {
+          map[row.window_id] = row.id;
+        }
+        setMyOrderByWindow(map);
+      });
+    return () => {
+      active = false;
+    };
+  }, [session?.user]);
+
+  const activeGate = useMemo(
+    () => gates.find((g) => g.name === selectedGateName) ?? gates[0] ?? null,
+    [gates, selectedGateName],
+  );
+
+  // Show upcoming windows (drop_at within the last 1h or future) for selected gate
+  const gateWindows = useMemo(() => {
+    if (!activeGate) return [];
+    const cutoff = nowMs - 60 * 60 * 1000;
+    return windows.filter(
+      (w) => w.gate_id === activeGate.id && Date.parse(w.drop_at) >= cutoff,
+    );
+  }, [activeGate, nowMs, windows]);
+
+  const windowIds = useMemo(() => gateWindows.map((w) => w.id), [gateWindows]);
+  const { statsByWindow, realtimeMode } = useWindowStats(windowIds, Boolean(session?.user));
+
+  const maxFeeLabel = useMemo(() => {
+    const maxPaise = tiers.length > 0 ? Math.max(...tiers.map((t) => t.fee_paise)) : 4500;
+    return formatRupees(maxPaise);
+  }, [tiers]);
+
+  function handleSelectGate(gateName: string) {
+    setSelectedGateName(gateName);
+    const next = new URLSearchParams(searchParams);
+    next.set('gate', gateName);
+    next.delete('window');
+    setSearchParams(next, { replace: true });
   }
 
-  function handlePinKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Backspace' && !pinDigits[index] && index > 0) {
-      pinRefs.current[index - 1]?.focus();
-    }
-  }
+  const showAutoNamePrompt = needsNamePrompt && !dismissedAutoPrompt && !nameModalOpen;
 
   return (
     <MobileShell accentBg hasBottomNav>
@@ -73,223 +178,206 @@ export function HomePage() {
 
       <main className="bd-page">
         <div className="bd-notice" role="note">
-          Concept prototype · UI component showcase · Demo data · Simulated payments
+          NIT Jamshedpur pooled drops · Demo data · Payments are simulated
         </div>
 
-        {/* Hero Card (Home.tsx pattern, orange accent) */}
+        {/* Greeting & auth status */}
         <BrutalCard className="bd-stack">
-          <p className="nb-eyebrow">Hero Card · BrutalCard + BrutalButton</p>
-          <BrutalButton
-            variant="primary"
-            fullWidth
-            className="nb-btn--hero"
-            onClick={() =>
-              setToast({ message: 'Primary hero button pressed (demo)', tone: 'success' })
-            }
-          >
-            Join Next Drop
-          </BrutalButton>
-          <p className="bd-hero-caption">
-            8:30 PM • 9:45 PM • 11:00 PM IST · Locks 20 min before drop
-          </p>
-        </BrutalCard>
-
-        {/* 2x2 Action Tile Grid (Home.tsx pattern) */}
-        <div className="nb-tile-grid">
-          <Link to="/menu" className="nb-tile">
-            <MenuIcon size={28} />
-            <span className="nb-tile-title">Menu</span>
-            <span className="nb-tile-sub">Fake demo data</span>
-          </Link>
-          <Link to="/cart" className="nb-tile">
-            <BoxTrackIcon size={28} />
-            <span className="nb-tile-title">Cart</span>
-            <span className="nb-tile-sub">Simulated payment</span>
-          </Link>
-          <Link to="/rider" className="nb-tile">
-            <NavigationIcon size={28} />
-            <span className="nb-tile-title">Rider</span>
-            <span className="nb-tile-sub">PIN handoff view</span>
-          </Link>
-          <Link to="/economics" className="nb-tile">
-            <ActivityIcon size={28} />
-            <span className="nb-tile-title">Economics</span>
-            <span className="nb-tile-sub">Pooled fee model</span>
-          </Link>
-        </div>
-
-        <SectionHeaderBox>Batch Drop UI Kit</SectionHeaderBox>
-
-        {/* Track.tsx-style inline lookup row */}
-        <BrutalCard variant="parchment" className="bd-stack">
-          <p className="nb-eyebrow">Inline Lookup Row (Track pattern)</p>
-          <form
-            className="nb-inline-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setToast({ message: `Lookup demo order: ${orderLookup}`, tone: 'neutral' });
-            }}
-          >
-            <input
-              type="text"
-              aria-label="Order reference"
-              value={orderLookup}
-              onChange={(e) => setOrderLookup(e.target.value)}
-              placeholder="BD-1042"
-            />
-            <BrutalButton type="submit" variant="primary">
-              Track
-            </BrutalButton>
-          </form>
-        </BrutalCard>
-
-        {/* Card variants */}
-        <BrutalCard variant="dashed">
-          <p className="nb-eyebrow">Card Variants</p>
+          <div className="bd-status-bar">
+            <div>
+              <p className="nb-eyebrow" style={{ marginBottom: 2 }}>
+                {profile?.name ? `Hi, ${profile.name}` : 'Welcome to Batch Drop'}
+              </p>
+              <div style={{ fontWeight: 800, fontSize: 15 }}>
+                Final fee is set at lock ({maxFeeLabel} or lower)
+              </div>
+            </div>
+            {session?.user ? (
+              <span
+                className={`nb-pill ${realtimeMode === 'live' ? 'nb-pill--emerald' : 'nb-pill--sand'}`}
+              >
+                {realtimeMode === 'live' ? 'Live' : 'Polling'}
+              </span>
+            ) : (
+              <BrutalButton
+                variant="secondary"
+                onClick={openNameModal}
+                style={{ minHeight: 36, padding: '6px 12px', fontSize: 12 }}
+              >
+                Set name
+              </BrutalButton>
+            )}
+          </div>
           <p className="nb-muted" style={{ margin: 0 }}>
-            This card uses <code>variant=&quot;dashed&quot;</code>; above are{' '}
-            <code>cream</code> (default) and <code>parchment</code>.
+            Pool with hostel mates at the same gate. More orders before lock lowers everyone&apos;s
+            fee automatically — it can never go above {maxFeeLabel}.
           </p>
         </BrutalCard>
 
-        {/* Buttons */}
-        <BrutalCard className="bd-stack">
-          <p className="nb-eyebrow">BrutalButton Variants</p>
-          <div className="bd-row-wrap">
-            <BrutalButton variant="primary">Primary</BrutalButton>
-            <BrutalButton variant="success">Success</BrutalButton>
-            <BrutalButton variant="pine">Pine</BrutalButton>
-            <BrutalButton variant="secondary">Secondary</BrutalButton>
-            <BrutalButton variant="danger">Danger</BrutalButton>
-            <BrutalButton variant="primary" disabled>
-              Disabled
-            </BrutalButton>
-          </div>
-        </BrutalCard>
+        {/* Gate selector */}
+        <section aria-label="Select hostel gate" className="bd-stack">
+          {loading ? (
+            <BrutalSkeleton height={46} />
+          ) : gates.length > 0 ? (
+            <div className="bd-gate-tabs" role="tablist" aria-label="Hostel gates">
+              {gates.map((gate) => {
+                const isSelected = activeGate?.id === gate.id;
+                return (
+                  <button
+                    key={gate.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`bd-gate-tab ${isSelected ? 'bd-gate-tab--active' : ''}`}
+                    onClick={() => handleSelectGate(gate.name)}
+                  >
+                    {gate.name}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </section>
 
-        {/* Pills & Chips */}
-        <BrutalCard variant="parchment" className="bd-stack">
-          <p className="nb-eyebrow">Pills &amp; Chips</p>
-          <div className="bd-chip-row">
-            <span className="nb-pill">Default</span>
-            <span className="nb-pill nb-pill--orange">Orange</span>
-            <span className="nb-pill nb-pill--emerald">Open</span>
-            <span className="nb-pill nb-pill--sand">Locks soon</span>
-            <span className="nb-pill nb-pill--pine">Delivered</span>
+        {/* States: error, loading, empty, or drop windows */}
+        {error ? (
+          <BrutalCard className="bd-stack">
+            <p className="nb-eyebrow">Could not load drops</p>
+            <p style={{ margin: 0, fontWeight: 700 }}>{error}</p>
+            <BrutalButton variant="primary" onClick={() => void loadCatalog()}>
+              Retry
+            </BrutalButton>
+          </BrutalCard>
+        ) : loading ? (
+          <div className="bd-stack">
+            <BrutalSkeleton height={180} />
+            <BrutalSkeleton height={180} />
           </div>
-          <div className="bd-chip-row">
-            <span className="nb-chip">Demo data</span>
-            <span className="nb-chip">Simulated payments</span>
-            <span className="nb-chip">4+ orders · ₹45</span>
-          </div>
-        </BrutalCard>
+        ) : gateWindows.length === 0 ? (
+          <BrutalCard variant="parchment" className="bd-stack">
+            <p className="nb-eyebrow">No upcoming windows</p>
+            <p className="nb-muted" style={{ margin: 0 }}>
+              There are no scheduled drop windows for {activeGate?.name ?? 'this gate'} right now.
+            </p>
+            <BrutalButton variant="secondary" onClick={() => void loadCatalog()}>
+              Refresh
+            </BrutalButton>
+          </BrutalCard>
+        ) : (
+          <div className="bd-stack">
+            {gateWindows.map((win) => {
+              const stats = statsByWindow[win.id];
+              const countdown = formatCountdown(win.lock_at, nowMs);
+              const effectiveStatus = stats?.status ?? win.status;
+              const isClosed = effectiveStatus !== 'open' || countdown.isClosed;
+              const isHighlighted = highlightWindowId === win.id;
+              const myOrderId = myOrderByWindow[win.id];
+              const orderCount = stats?.order_count ?? 0;
 
-        {/* Form Primitives */}
-        <BrutalCard className="bd-stack">
-          <p className="nb-eyebrow">Inputs, Select, Textarea &amp; Stepper</p>
-          <BrutalInput label="Student name" placeholder="e.g. Aarav Kumar" />
-          <BrutalInput
-            label="Input with error"
-            defaultValue="invalid"
-            error="Example validation message"
-          />
-          <BrutalSelect label="Hostel gate" value={gate} onChange={(e) => setGate(e.target.value)}>
-            <option value="Hostel-J">Hostel-J</option>
-            <option value="Hostel-I">Hostel-I</option>
-            <option value="Main Gate">Main Gate</option>
-          </BrutalSelect>
-          <BrutalTextarea label="Gate note" rows={2} placeholder="Near guard post" />
-          <BrutalStepper
-            label="Quantity"
-            value={qty}
-            min={1}
-            max={10}
-            onChange={setQty}
-            decrementLabel="Decrease quantity"
-            incrementLabel="Increase quantity"
-          />
-        </BrutalCard>
+              return (
+                <BrutalCard
+                  key={win.id}
+                  className="bd-stack"
+                  style={
+                    isHighlighted
+                      ? { borderColor: '#0D0D0D', background: 'var(--accent-orange-soft)' }
+                      : undefined
+                  }
+                >
+                  <div className="bd-window-head">
+                    <div>
+                      <div className="bd-window-time">{formatDropTimeIst(win.drop_at, nowMs)}</div>
+                      <div className="bd-window-meta">
+                        {activeGate?.name} · {countdown.label}
+                      </div>
+                    </div>
+                    <span
+                      className={`nb-pill ${
+                        isClosed
+                          ? ''
+                          : countdown.locksSoon
+                            ? 'nb-pill--sand'
+                            : 'nb-pill--emerald'
+                      }`}
+                    >
+                      {isClosed ? 'Closed' : countdown.locksSoon ? 'Locks soon' : 'Open'}
+                    </span>
+                  </div>
 
-        {/* Overlays, Toast & Skeleton */}
-        <BrutalCard variant="parchment" className="bd-stack">
-          <p className="nb-eyebrow">Overlays, Toast &amp; Skeleton</p>
-          <div className="bd-row-wrap">
-            <BrutalButton variant="primary" onClick={() => setModalOpen(true)}>
-              Open PIN Modal
-            </BrutalButton>
-            <BrutalButton variant="secondary" onClick={() => setSheetOpen(true)}>
-              Open Bottom Sheet
-            </BrutalButton>
-            <BrutalButton
-              variant="success"
-              onClick={() => setToast({ message: 'Saved! (demo toast)', tone: 'success' })}
-            >
-              Success Toast
-            </BrutalButton>
-            <BrutalButton
-              variant="danger"
-              onClick={() => setToast({ message: 'Error example (demo toast)', tone: 'error' })}
-            >
-              Error Toast
-            </BrutalButton>
+                  {session?.user ? (
+                    <FeeMeter
+                      orderCount={orderCount}
+                      tiers={tiers}
+                      isLocked={isClosed && effectiveStatus !== 'open'}
+                    />
+                  ) : (
+                    <div className="bd-meter">
+                      <div className="bd-meter-text">
+                        Sign in with your name to see live joined count
+                      </div>
+                      <div className="bd-meter-foot">
+                        <span className="bd-meter-cap">
+                          Final fee is set at lock ({maxFeeLabel} or lower)
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="bd-actions-row">
+                    {myOrderId ? (
+                      <Link to={`/order/${myOrderId}`} className="nb-btn nb-btn--pine">
+                        View Order
+                      </Link>
+                    ) : isClosed ? (
+                      <BrutalButton variant="secondary" disabled>
+                        Closed
+                      </BrutalButton>
+                    ) : (
+                      <Link to={`/menu?window=${win.id}`} className="nb-btn nb-btn--primary">
+                        Order Now
+                      </Link>
+                    )}
+
+                    <WhatsAppShareButton
+                      gateName={activeGate?.name ?? 'Hostel Gate'}
+                      windowId={win.id}
+                      dropAtIso={win.drop_at}
+                      currentFeePaise={stats?.current_fee_paise}
+                      label="Share"
+                    />
+                  </div>
+                </BrutalCard>
+              );
+            })}
           </div>
-          <BrutalSkeleton height={44} />
-        </BrutalCard>
+        )}
       </main>
 
       <footer className="bd-footer-note">
-        Batch Drop — Concept prototype · Demo data · Adapted UI (MIT)
+        Batch Drop — Concept prototype · Demo data · Simulated payments
       </footer>
 
       <BottomNav activeId="home" />
 
-      {/* BrutalModal with Track.tsx-style 4-digit PIN boxes */}
-      <BrutalModal open={modalOpen} onClose={() => setModalOpen(false)} badge="Demo PIN" title="Verify Drop PIN">
-        <p className="nb-muted" style={{ margin: 0 }}>
-          Sample 4-digit PIN input style adapted from the reference verification modal.
-        </p>
-        <div className="nb-pin-row">
-          {pinDigits.map((digit, i) => (
-            <input
-              key={i}
-              ref={(el) => {
-                pinRefs.current[i] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={1}
-              className="nb-pin-box"
-              aria-label={`PIN digit ${i + 1}`}
-              value={digit}
-              onChange={(e) => handlePinChange(i, e.target.value)}
-              onKeyDown={(e) => handlePinKeyDown(i, e)}
-            />
-          ))}
-        </div>
-        <BrutalButton
-          variant="primary"
-          fullWidth
-          onClick={() => {
-            setModalOpen(false);
-            setToast({ message: `Demo PIN submitted: ${pinDigits.join('')}`, tone: 'success' });
-          }}
-        >
-          Confirm (Demo)
-        </BrutalButton>
-      </BrutalModal>
+      <NamePromptModal
+        open={nameModalOpen || showAutoNamePrompt}
+        onClose={() => {
+          setDismissedAutoPrompt(true);
+          closeNameModal();
+        }}
+      />
 
-      {/* BottomSheet with all prototype routes */}
       <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Prototype routes">
         <ul className="bd-route-list">
-          {PROTOTYPE_ROUTES.map((route) => (
-            <li key={route.path}>
+          {MORE_LINKS.map((link) => (
+            <li key={link.path}>
               <Link
-                to={route.path}
+                to={link.path}
                 className="bd-route-link"
                 onClick={() => setSheetOpen(false)}
               >
-                <span>{route.label}</span>
-                <code>{route.path}</code>
+                <span>{link.label}</span>
+                <code>{link.path}</code>
               </Link>
             </li>
           ))}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import migrationSql from '../supabase/migrations/20261222000100_init_schema.sql?raw';
 import rpcSql from '../supabase/migrations/20261222000200_rpc_functions.sql?raw';
+import realtimeSql from '../supabase/migrations/20261222000300_realtime_window_counts.sql?raw';
 import seedSql from '../supabase/seed.sql?raw';
 import sqlTests from '../supabase/tests/rpc_and_rls.test.sql?raw';
 
@@ -135,5 +136,19 @@ describe('Supabase RPC functions & SQL test suite invariants', () => {
     expect(sqlTests).toContain('PASS TEST 4: PIN RLS');
     expect(sqlTests).toContain('PASS TEST 5: wrong PIN locks out');
     expect(sqlTests).toContain('PASS TEST 6: student calling verify_pin');
+  });
+
+  it('broadcasts only aggregate window counts via realtime.send with no PII', () => {
+    expect(realtimeSql).toContain('realtime.send(');
+    expect(realtimeSql).toContain("'window-counts'");
+    expect(realtimeSql).toContain("'counts_updated'");
+    expect(realtimeSql).toContain('security definer');
+    expect(realtimeSql).toContain('set search_path =');
+    const payloadMatch = realtimeSql.match(/v_payload := jsonb_build_object\([\s\S]*?\);/);
+    expect(payloadMatch).not.toBeNull();
+    const payload = payloadMatch?.[0] ?? '';
+    expect(payload).toContain("'order_count'");
+    expect(payload).toContain("'current_fee_paise'");
+    expect(payload).not.toMatch(/user_id|order_id|'pin'|'name'/i);
   });
 });

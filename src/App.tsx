@@ -1,5 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { BrutalCard, MobileShell, TopBar } from './components/ui';
+import { AuthProvider } from './lib/auth';
+import { CartProvider } from './lib/cart';
 import { CartPage } from './pages/CartPage';
 import { EconomicsPage } from './pages/EconomicsPage';
 import { HomePage } from './pages/HomePage';
@@ -27,16 +29,20 @@ function NotFoundPage() {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/menu" element={<MenuPage />} />
-      <Route path="/cart" element={<CartPage />} />
-      <Route path="/order/:id" element={<OrderPage />} />
-      <Route path="/rider" element={<RiderPage />} />
-      <Route path="/kitchen" element={<KitchenPage />} />
-      <Route path="/economics" element={<EconomicsPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <AuthProvider>
+      <CartProvider>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/menu" element={<MenuPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/order/:id" element={<OrderPage />} />
+          <Route path="/rider" element={<RiderPage />} />
+          <Route path="/kitchen" element={<KitchenPage />} />
+          <Route path="/economics" element={<EconomicsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

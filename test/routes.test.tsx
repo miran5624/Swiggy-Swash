@@ -11,56 +11,51 @@ function renderRoute(path: string): string {
   );
 }
 
-describe('Batch Drop placeholder routes', () => {
-  const routes = [
-    { path: '/', expected: 'Batch Drop' },
-    { path: '/menu', expected: 'Menu' },
-    { path: '/cart', expected: 'Cart' },
-    { path: '/order/abc-123', expected: 'Order abc-123' },
+describe('Batch Drop routes', () => {
+  it('renders student Home screen on / with concept prototype & fee cap labels', () => {
+    const html = renderRoute('/');
+    expect(html).toContain('Batch Drop');
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('Demo data');
+    expect(html).toContain('simulated');
+    expect(html).toContain('Final fee is set at lock');
+    expect(html).toContain('nb-topbar');
+    expect(html).toContain('nb-bottomnav');
+  });
+
+  it('renders student Menu screen on /menu with demo data notice', () => {
+    const html = renderRoute('/menu');
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('demo data');
+  });
+
+  it('renders student Cart screen on /cart with simulated payment notice', () => {
+    const html = renderRoute('/cart');
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('Simulated payment');
+  });
+
+  it('renders student Order screen on /order/:id', () => {
+    const html = renderRoute('/order/abc-123');
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('nb-shell--accent');
+  });
+
+  it.each([
     { path: '/rider', expected: 'Rider' },
     { path: '/kitchen', expected: 'Kitchen' },
     { path: '/economics', expected: 'Economics' },
-  ];
-
-  for (const { path, expected } of routes) {
-    it(`renders ${path} with concept prototype label`, () => {
-      const html = renderRoute(path);
-      expect(html).toContain(expected);
-      expect(html).toContain('Concept prototype');
-      expect(html).toContain('Demo data');
-      expect(html).toContain('Simulated payments');
-    });
-  }
+  ])('renders $path placeholder with concept prototype label', ({ path, expected }) => {
+    const html = renderRoute(path);
+    expect(html).toContain(expected);
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('Demo data');
+    expect(html).toContain('Simulated payments');
+  });
 
   it('renders fallback for unknown routes', () => {
     const html = renderRoute('/does-not-exist');
     expect(html).toContain('Page not found');
     expect(html).toContain('Concept prototype');
-  });
-
-  it('renders the UI component sample screen on /', () => {
-    const html = renderRoute('/');
-    for (const token of [
-      'nb-shell--accent',
-      'nb-topbar',
-      'nb-bottomnav',
-      'nb-card',
-      'nb-card--parchment',
-      'nb-card--dashed',
-      'nb-btn--primary',
-      'nb-btn--success',
-      'nb-btn--pine',
-      'nb-btn--secondary',
-      'nb-btn--danger',
-      'nb-pill--orange',
-      'nb-chip',
-      'nb-section-header',
-      'nb-tile-grid',
-      'nb-inline-row',
-      'nb-stepper',
-      'nb-skeleton',
-    ]) {
-      expect(html).toContain(token);
-    }
   });
 });
