@@ -9,6 +9,7 @@ coverage/
 reference/
 .agents/
 skills-lock.json
+AGENTS.md
 
 # Deployment & local CLI state
 .vercel/
