@@ -49,7 +49,7 @@ export function DemoRoleGate({ requiredRole, title, children }: DemoRoleGateProp
     setError(null);
     setSubmitting(true);
 
-    const { error: rpcErr } = await supabase.rpc('claim_demo_role', {
+    const { data, error: rpcErr } = await supabase.rpc('claim_demo_role', {
       p_passcode: passcode,
       p_role: requiredRole,
     });
@@ -61,9 +61,28 @@ export function DemoRoleGate({ requiredRole, title, children }: DemoRoleGateProp
       return;
     }
 
+    const res = data as {
+      ok?: boolean;
+      error?: string;
+      failed_attempts?: number;
+      locked_until?: string | null;
+    } | null;
+
+    if (res && res.ok === false) {
+      if (res.error === 'rate_limited') {
+        setError('Too many failed attempts. Please wait 15 minutes before trying again.');
+      } else if (res.error === 'not_configured') {
+        setError(`Demo ${requiredRole} passcode is not configured in Supabase yet.`);
+      } else {
+        setError(
+          `Invalid passcode${res.failed_attempts ? ` (attempt ${res.failed_attempts} of 5)` : ''}.`,
+        );
+      }
+      return;
+    }
+
     setPasscode('');
     setUnlockedRole(requiredRole);
-    // Refresh session profile via full auth sync so subsequent RLS checks reflect new role cleanly
     window.location.reload();
   }
 

@@ -4,8 +4,10 @@ import rpcSql from '../supabase/migrations/20261222000200_rpc_functions.sql?raw'
 import realtimeSql from '../supabase/migrations/20261222000300_realtime_window_counts.sql?raw';
 import opsSql from '../supabase/migrations/20261222000400_ops_and_arrival_alert.sql?raw';
 import demoPanelSql from '../supabase/migrations/20261222000500_demo_panel.sql?raw';
+import hardeningSql from '../supabase/migrations/20261222000600_security_hardening.sql?raw';
 import seedSql from '../supabase/seed.sql?raw';
 import sqlTests from '../supabase/tests/rpc_and_rls.test.sql?raw';
+import auditTests from '../supabase/tests/security_audit.test.sql?raw';
 
 describe('Supabase migration schema & security invariants', () => {
   const tables = [
@@ -204,5 +206,26 @@ describe('Supabase RPC functions & SQL test suite invariants', () => {
     expect(demoPanelSql).toContain("email like 'sim-%@demo.invalid'");
     expect(demoPanelSql).toContain('o.is_demo = false');
     expect(demoPanelSql).not.toMatch(/return jsonb_build_object\([\s\S]*?'pin'/i);
+  });
+
+  it('hardens claim_demo_role with rate limiting and includes anon/student/rider audit tests', () => {
+    expect(hardeningSql).toContain('create table if not exists public.demo_role_rate_limits');
+    expect(hardeningSql).toContain(
+      'alter table public.demo_role_rate_limits enable row level security;',
+    );
+    expect(hardeningSql).toContain(
+      'revoke all on public.demo_role_rate_limits from public, anon, authenticated;',
+    );
+    expect(hardeningSql).toContain("'rate_limited'");
+    expect(hardeningSql).toContain('v_user_limit integer := 5');
+    expect(hardeningSql).toContain('v_global_limit integer := 25');
+    expect(hardeningSql).toContain('and ft.fee_paise < v_current_fee_paise');
+    expect(hardeningSql).toContain('char_length(name) <= 80');
+    expect(hardeningSql).toContain("'^([1-9]|1[0-9]|20)$'");
+    expect(auditTests).toContain('PASS AUDIT 1: anon blocked');
+    expect(auditTests).toContain('PASS AUDIT 2: student blocked');
+    expect(auditTests).toContain('PASS AUDIT 3: quantity > 20 rejected');
+    expect(auditTests).toContain('PASS AUDIT 4: claim_demo_role locks out');
+    expect(auditTests).toContain('PASS AUDIT 5: rider blocked');
   });
 });
