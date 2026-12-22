@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MenuIcon } from './Icons';
 
-export function BatchDropBrand() {
+export function SwiggySwashBrand() {
   return (
     <span className="nb-brand">
       <span className="nb-brand-badge" aria-hidden="true">
-        BD
+        SS
       </span>
       <span className="nb-brand-title">Swiggy Swash</span>
     </span>
@@ -28,7 +28,7 @@ export function TopBar({
   return (
     <header className="nb-topbar">
       <Link to="/" aria-label="Swiggy Swash Home" className="nb-brand">
-        <BatchDropBrand />
+        <SwiggySwashBrand />
       </Link>
 
       <div className="nb-topbar-actions">
