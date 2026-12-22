@@ -87,7 +87,7 @@ export function EconomicsPage() {
   }
 
   return (
-    <MobileShell wide hasBottomNav>
+    <MobileShell hasBottomNav>
       <TopBar badgeLabel="Concept prototype" />
 
       <main className="bd-page">

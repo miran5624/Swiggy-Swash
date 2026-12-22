@@ -1,4 +1,4 @@
-import { buildWhatsAppInviteUrl } from '../lib/format';
+import { buildWhatsAppInviteUrl, resolvePublicSiteUrl } from '../lib/format';
 
 export interface WhatsAppShareButtonProps {
   gateName: string;
@@ -17,7 +17,8 @@ export function WhatsAppShareButton({
   label = 'Share on WhatsApp',
   fullWidth = false,
 }: WhatsAppShareButtonProps) {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://batchdrop.app';
+  const runtimeOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+  const origin = resolvePublicSiteUrl(import.meta.env.VITE_PUBLIC_SITE_URL, runtimeOrigin);
   const href = buildWhatsAppInviteUrl({
     gateName,
     windowId,

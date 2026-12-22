@@ -4,6 +4,7 @@ import {
   computeFeeStats,
   formatCountdown,
   formatRupees,
+  resolvePublicSiteUrl,
 } from '../src/lib/format';
 import type { FeeTier } from '../src/lib/types';
 
@@ -65,6 +66,20 @@ describe('formatCountdown', () => {
       isClosed: false,
       locksSoon: false,
     });
+  });
+});
+
+describe('resolvePublicSiteUrl', () => {
+  it('prefers configured public Vercel URL and strips trailing slashes', () => {
+    expect(
+      resolvePublicSiteUrl('https://batch-drop.vercel.app/', 'http://localhost:5173'),
+    ).toBe('https://batch-drop.vercel.app');
+    expect(resolvePublicSiteUrl('', 'https://preview.vercel.app')).toBe(
+      'https://preview.vercel.app',
+    );
+    expect(resolvePublicSiteUrl('not-a-url', 'https://fallback.vercel.app')).toBe(
+      'https://fallback.vercel.app',
+    );
   });
 });
 

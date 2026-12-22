@@ -136,6 +136,21 @@ export function formatDropTimeIst(iso: string, nowMs = Date.now()): string {
   return `${dayPrefix} · ${timeFmt.format(date).toUpperCase()} IST`;
 }
 
+export function resolvePublicSiteUrl(configured?: string, fallbackOrigin?: string): string {
+  const cleaned = configured?.trim().replace(/\/+$/, '');
+  if (cleaned) {
+    try {
+      const parsed = new URL(cleaned);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall through to fallbackOrigin if env var is malformed.
+    }
+  }
+  return fallbackOrigin?.trim().replace(/\/+$/, '') || 'https://batchdrop.vercel.app';
+}
+
 export function buildWhatsAppInviteUrl(params: {
   gateName: string;
   windowId: string;
