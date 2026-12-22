@@ -1,17 +1,28 @@
 # Dependencies & build output
 node_modules/
 dist/
+dev-dist/
 coverage/
+*.tsbuildinfo
 
-# Local reference repo (never commit)
+# Local reference repo & AI agent tooling (keep local only)
 reference/
+.agents/
+skills-lock.json
+
+# Deployment & local CLI state
+.vercel/
+supabase/.temp/
+supabase/.branches/
 
 # Environment variables & secrets (never commit real keys)
 .env
 .env.*
 !.env.example
 
-# Logs & OS noise
+# Editor, logs & OS noise
+.vscode/
+.idea/
 *.log
 .DS_Store
 Thumbs.db
