@@ -5,6 +5,7 @@ import realtimeSql from '../supabase/migrations/20261222000300_realtime_window_c
 import opsSql from '../supabase/migrations/20261222000400_ops_and_arrival_alert.sql?raw';
 import demoPanelSql from '../supabase/migrations/20261222000500_demo_panel.sql?raw';
 import hardeningSql from '../supabase/migrations/20261222000600_security_hardening.sql?raw';
+import polishSql from '../supabase/migrations/20261222000700_audit_polish.sql?raw';
 import seedSql from '../supabase/seed.sql?raw';
 import sqlTests from '../supabase/tests/rpc_and_rls.test.sql?raw';
 import auditTests from '../supabase/tests/security_audit.test.sql?raw';
@@ -227,5 +228,15 @@ describe('Supabase RPC functions & SQL test suite invariants', () => {
     expect(auditTests).toContain('PASS AUDIT 3: quantity > 20 rejected');
     expect(auditTests).toContain('PASS AUDIT 4: claim_demo_role locks out');
     expect(auditTests).toContain('PASS AUDIT 5: rider blocked');
+  });
+
+  it('uses a monotonic sequence for simulated student names with no PIN returned', () => {
+    expect(polishSql).toContain('create sequence if not exists public.demo_student_seq');
+    expect(polishSql).toContain(
+      'revoke all on sequence public.demo_student_seq from public, anon, authenticated;',
+    );
+    expect(polishSql).toContain("nextval('public.demo_student_seq')");
+    expect(polishSql).toContain("v_role is distinct from 'admin'");
+    expect(polishSql).not.toMatch(/return jsonb_build_object\([\s\S]*?'pin'/i);
   });
 });

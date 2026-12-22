@@ -8,7 +8,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      // globPatterns below already includes all public icons & manifest (avoids duplicate precache entries).
+      includeAssets: [],
       manifest: {
         id: '/',
         name: 'Batch Drop',
@@ -37,8 +38,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Cache ONLY static app-shell assets.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // Cache ONLY static app-shell assets (vite-plugin-pwa auto-adds manifest & manifest icons).
+        globPatterns: ['**/*.{js,css,html,svg}', 'apple-touch-icon.png'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /supabase\.co/],
         // NEVER cache Supabase or any network API responses.

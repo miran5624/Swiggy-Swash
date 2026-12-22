@@ -8,17 +8,10 @@ reference/
 
 # Environment variables & secrets (never commit real keys)
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
 
 # Logs & OS noise
 *.log
 .DS_Store
 Thumbs.db
-node_modules/
-dist/
-reference/
-.env
-.env.*
-!.env.example
