@@ -11,10 +11,10 @@ function renderRoute(path: string): string {
   );
 }
 
-describe('Batch Drop routes', () => {
+describe('Swiggy Swash routes', () => {
   it('renders student Home screen on / with concept prototype & fee cap labels', () => {
     const html = renderRoute('/');
-    expect(html).toContain('Batch Drop');
+    expect(html).toContain('Swiggy Swash');
     expect(html).toContain('Concept prototype');
     expect(html).toContain('Demo data');
     expect(html).toContain('simulated');
@@ -61,7 +61,7 @@ describe('Batch Drop routes', () => {
     expect(html).toContain('Concept prototype');
     expect(html).toContain('NOT Swiggy data');
     expect(html).toContain('Standard delivery');
-    expect(html).toContain('Batch Drop');
+    expect(html).toContain('Swiggy Swash');
     expect(html).toContain('Break-even batch size');
   });
 

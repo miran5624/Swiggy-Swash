@@ -1,7 +1,7 @@
 /* Design tokens & component styles adapted from Aashray (RaahatSetu) — MIT License. See THIRD_PARTY_NOTICES.md. */
 
 :root {
-  /* Batch Drop Neo-Brutalist Design Tokens (orange accent) */
+  /* Swiggy Swash Neo-Brutalist Design Tokens (orange accent) */
   --accent-orange: #ea580c;
   --accent-orange-dark: #c2410c;
   --accent-orange-bright: #f97316;
@@ -161,8 +161,7 @@ select:focus {
   min-height: calc(56px + env(safe-area-inset-top));
   background: var(--surface-cream);
   border-bottom: 2px solid var(--ink-black);
-  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0
-    max(12px, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -713,6 +712,7 @@ a.nb-pill:active {
 }
 
 @keyframes nb-pulse {
+
   0%,
   100% {
     opacity: 1;
@@ -988,7 +988,7 @@ a.nb-pill:active {
   gap: 8px;
 }
 
-.bd-actions-row > * {
+.bd-actions-row>* {
   min-width: 0;
 }
 
@@ -1045,7 +1045,7 @@ a.nb-pill:active {
   gap: 10px;
 }
 
-.bd-sticky-bar > div {
+.bd-sticky-bar>div {
   min-width: 0;
 }
 
@@ -1224,6 +1224,7 @@ a.nb-pill:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

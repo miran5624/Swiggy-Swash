@@ -1,6 +1,6 @@
-# Batch Drop — Project Rules
+# Swiggy Swash — Project Rules
 
-**Batch Drop** is a concept prototype for a case competition: students at NIT Jamshedpur pool food orders into scheduled deliveries to a hostel gate. Solo developer project.
+**Swiggy Swash** is a concept prototype for a case competition: students at NIT Jamshedpur pool food orders into scheduled deliveries to a hostel gate. Solo developer project.
 
 ## Stack
 - React 18, Vite, TypeScript (`strict: true`), `react-router-dom`, plain CSS with custom properties (variables), `@supabase/supabase-js`.

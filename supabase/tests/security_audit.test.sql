@@ -1,4 +1,4 @@
--- Batch Drop: pre-deployment authorization audit suite.
+-- Swiggy Swash: pre-deployment authorization audit suite.
 -- Exercises every RLS policy and RPC as anon, student, and rider.
 -- Wrapped in BEGIN ... ROLLBACK so no test rows remain.
 

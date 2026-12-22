@@ -65,7 +65,7 @@ export function PlaceholderPage({
       </main>
 
       <footer className="bd-footer-note">
-        Batch Drop — Concept prototype. Not affiliated with any delivery platform.
+        Swiggy Swash — Concept prototype. Not affiliated with any delivery platform.
       </footer>
 
       <BottomNav activeId={navActiveId} />

@@ -1,4 +1,4 @@
--- Batch Drop: Admin-only demo panel RPCs with explicit is_demo flags.
+-- Swiggy Swash: Admin-only demo panel RPCs with explicit is_demo flags.
 -- Resetting demo data NEVER deletes real accounts or real orders.
 
 alter table public.profiles

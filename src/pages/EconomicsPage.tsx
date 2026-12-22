@@ -100,7 +100,7 @@ export function EconomicsPage() {
         <SectionHeaderBox>Judge Mode · Unit Economics</SectionHeaderBox>
 
         {/* Side-by-side comparison */}
-        <section aria-label="Standard vs Batch Drop comparison" className="bd-econ-grid">
+        <section aria-label="Standard vs Swiggy Swash comparison" className="bd-econ-grid">
           <BrutalCard variant="parchment" className="bd-stack">
             <div className="bd-status-bar">
               <h2 style={{ margin: 0 }}>Standard delivery</h2>
@@ -136,7 +136,7 @@ export function EconomicsPage() {
 
           <BrutalCard className="bd-stack">
             <div className="bd-status-bar">
-              <h2 style={{ margin: 0 }}>Batch Drop</h2>
+              <h2 style={{ margin: 0 }}>Swiggy Swash</h2>
               <span className="nb-pill nb-pill--orange">{result.ordersPerWave} orders / wave</span>
             </div>
 
@@ -341,7 +341,7 @@ export function EconomicsPage() {
       </main>
 
       <footer className="bd-footer-note">
-        Batch Drop — Judge mode · Illustrative assumptions, not Swiggy data
+        Swiggy Swash — Judge mode · Illustrative assumptions, not Swiggy data
       </footer>
 
       <BottomNav activeId="economics" />

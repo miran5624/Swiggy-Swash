@@ -1,4 +1,4 @@
--- Batch Drop: ops manifest RPC (no PINs!) and "Arriving in 5 minutes" Realtime alert.
+-- Swiggy Swash: ops manifest RPC (no PINs!) and "Arriving in 5 minutes" Realtime alert.
 -- All functions are SECURITY DEFINER with a fixed search_path and explicit auth + role checks.
 
 alter table public.drop_windows

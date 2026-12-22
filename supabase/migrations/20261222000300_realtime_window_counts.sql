@@ -1,4 +1,4 @@
--- Batch Drop: Realtime broadcast trigger carrying ONLY aggregate window counts.
+-- Swiggy Swash: Realtime broadcast trigger carrying ONLY aggregate window counts.
 -- Zero personal data (no user_id, order_id, name, or PIN) is ever broadcast.
 
 create or replace function public.broadcast_window_counts()

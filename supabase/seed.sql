@@ -1,4 +1,4 @@
--- Batch Drop: idempotent demo seed data (NIT Jamshedpur concept prototype).
+-- Swiggy Swash: idempotent demo seed data (NIT Jamshedpur concept prototype).
 -- All restaurants and menu items are fake demo data. Prices are integer paise.
 
 -- ---------------------------------------------------------------------------

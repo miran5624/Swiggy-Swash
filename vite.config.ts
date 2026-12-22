@@ -12,8 +12,8 @@ export default defineConfig({
       includeAssets: [],
       manifest: {
         id: '/',
-        name: 'Batch Drop',
-        short_name: 'Batch Drop',
+        name: 'Swiggy Swash',
+        short_name: 'Swiggy Swash',
         description:
           'Concept prototype for pooled hostel-gate food deliveries at NIT Jamshedpur. Demo data only.',
         theme_color: '#ea580c',

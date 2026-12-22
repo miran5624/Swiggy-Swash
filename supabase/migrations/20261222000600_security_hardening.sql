@@ -1,4 +1,4 @@
--- Batch Drop: pre-deployment security hardening.
+-- Swiggy Swash: pre-deployment security hardening.
 -- Fixes found during audit:
 --   1. Adds persistent per-user + global-per-role rate limiting on claim_demo_role
 --      (returns ok=false instead of raising so failed counts commit!).

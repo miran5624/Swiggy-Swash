@@ -1,4 +1,4 @@
--- Batch Drop: RPC functions with database-enforced business rules.
+-- Swiggy Swash: RPC functions with database-enforced business rules.
 -- All functions are SECURITY DEFINER, use a fixed search_path, and verify auth inside.
 -- Money is integer paise. No passcode hashes are stored in this repo.
 

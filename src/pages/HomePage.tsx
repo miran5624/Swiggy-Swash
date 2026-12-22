@@ -76,9 +76,9 @@ export function HomePage() {
     if (gatesRes.error || windowsRes.error || tiersRes.error) {
       setError(
         gatesRes.error?.message ??
-          windowsRes.error?.message ??
-          tiersRes.error?.message ??
-          'Failed to load drop windows.',
+        windowsRes.error?.message ??
+        tiersRes.error?.message ??
+        'Failed to load drop windows.',
       );
       setLoading(false);
       return;
@@ -210,7 +210,7 @@ export function HomePage() {
           <div className="bd-status-bar">
             <div>
               <p className="nb-eyebrow" style={{ marginBottom: 2 }}>
-                {profile?.name ? `Hi, ${profile.name}` : 'Welcome to Batch Drop'}
+                {profile?.name ? `Hi, ${profile.name}` : 'Welcome to Swiggy Swash'}
               </p>
               <div style={{ fontWeight: 800, fontSize: 15 }}>
                 Final fee is set at lock ({maxFeeLabel} or lower)
@@ -316,13 +316,12 @@ export function HomePage() {
                       </div>
                     </div>
                     <span
-                      className={`nb-pill ${
-                        isClosed
+                      className={`nb-pill ${isClosed
                           ? ''
                           : countdown.locksSoon
                             ? 'nb-pill--sand'
                             : 'nb-pill--emerald'
-                      }`}
+                        }`}
                     >
                       {isClosed ? 'Closed' : countdown.locksSoon ? 'Locks soon' : 'Open'}
                     </span>
@@ -378,7 +377,7 @@ export function HomePage() {
       </main>
 
       <footer className="bd-footer-note">
-        Batch Drop — Concept prototype · Demo data · Simulated payments
+        Swiggy Swash — Concept prototype · Demo data · Simulated payments
       </footer>
 
       <BottomNav activeId="home" />

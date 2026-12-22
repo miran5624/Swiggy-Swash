@@ -10,7 +10,7 @@ export interface EconomicsInputs {
   avgOrderValuePaise: number;
   /** Standard solo rider payout per trip in integer paise. Default: 3500 (Rs 35) — assumption. */
   soloRiderPayoutPaise: number;
-  /** Batch Drop rider payout per wave trip in integer paise. Default: 6500 (Rs 65) — assumption. */
+  /** Swiggy Swash rider payout per wave trip in integer paise. Default: 6500 (Rs 65) — assumption. */
   batchPayoutPaise: number;
   /** Restaurant commission percentage (0..100). Default: 20 — assumption. */
   commissionPercent: number;
@@ -113,7 +113,7 @@ function calcBatchSideAt(orderCount: number, inputs: EconomicsInputs): UnitEcono
   };
 }
 
-/** Smallest batch size (1..maxN) where Batch Drop contribution per order is >= 0. */
+/** Smallest batch size (1..maxN) where Swiggy Swash contribution per order is >= 0. */
 export function findBreakEvenBatchSize(inputs: EconomicsInputs, maxN = 20): number | null {
   for (let n = 1; n <= maxN; n += 1) {
     if (calcBatchSideAt(n, inputs).contributionPerOrderPaise >= 0) {
@@ -123,7 +123,7 @@ export function findBreakEvenBatchSize(inputs: EconomicsInputs, maxN = 20): numb
   return null;
 }
 
-/** Smallest batch size (1..maxN) where Batch Drop rider cost/order <= standard rider cost/order. */
+/** Smallest batch size (1..maxN) where Swiggy Swash rider cost/order <= standard rider cost/order. */
 export function findRiderCostBreakEven(inputs: EconomicsInputs, maxN = 20): number | null {
   const standardRiderCost = calcStandardSide(inputs).riderCostPerOrderPaise;
   for (let n = 1; n <= maxN; n += 1) {
@@ -134,7 +134,7 @@ export function findRiderCostBreakEven(inputs: EconomicsInputs, maxN = 20): numb
   return null;
 }
 
-/** Smallest batch size (1..maxN) where Batch Drop contribution/order >= standard contribution/order. */
+/** Smallest batch size (1..maxN) where Swiggy Swash contribution/order >= standard contribution/order. */
 export function findStandardParityBatchSize(inputs: EconomicsInputs, maxN = 20): number | null {
   const standardContribution = calcStandardSide(inputs).contributionPerOrderPaise;
   for (let n = 1; n <= maxN; n += 1) {

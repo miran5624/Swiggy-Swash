@@ -1,4 +1,4 @@
--- Batch Drop: transactional SQL tests for RPC business rules & RLS.
+-- Swiggy Swash: transactional SQL tests for RPC business rules & RLS.
 -- Run in Supabase SQL Editor (or psql / supabase db query) AFTER applying migrations + seed.sql.
 -- Everything runs inside a transaction and ends with ROLLBACK, leaving no test data behind.
 

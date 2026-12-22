@@ -167,7 +167,7 @@ export function buildWhatsAppInviteUrl(params: {
     typeof params.currentFeePaise === 'number'
       ? ` Fee is ${formatRupees(params.currentFeePaise)} right now and drops as more join.`
       : '';
-  const text = `Join my Batch Drop pool at ${params.gateName} (${when})!${feeBit} Order here: ${url.toString()}`;
+  const text = `Join my Swiggy Swash pool at ${params.gateName} (${when})!${feeBit} Order here: ${url.toString()}`;
 
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }

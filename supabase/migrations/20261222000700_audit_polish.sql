@@ -1,4 +1,4 @@
--- Batch Drop: post-audit polish.
+-- Swiggy Swash: post-audit polish.
 -- Uses a sequence for simulated student labels so names never repeat after deletion.
 
 create sequence if not exists public.demo_student_seq start with 1 increment by 1;

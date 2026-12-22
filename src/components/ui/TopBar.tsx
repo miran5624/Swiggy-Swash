@@ -9,7 +9,7 @@ export function BatchDropBrand() {
       <span className="nb-brand-badge" aria-hidden="true">
         BD
       </span>
-      <span className="nb-brand-title">Batch Drop</span>
+      <span className="nb-brand-title">Swiggy Swash</span>
     </span>
   );
 }
@@ -27,7 +27,7 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="nb-topbar">
-      <Link to="/" aria-label="Batch Drop Home" className="nb-brand">
+      <Link to="/" aria-label="Swiggy Swash Home" className="nb-brand">
         <BatchDropBrand />
       </Link>
 

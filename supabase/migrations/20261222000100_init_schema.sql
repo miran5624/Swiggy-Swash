@@ -1,4 +1,4 @@
--- Batch Drop: initial schema, constraints, functions, triggers, and RLS.
+-- Swiggy Swash: initial schema, constraints, functions, triggers, and RLS.
 -- Concept prototype — demo data only, simulated payments, money stored in integer paise.
 
 -- ---------------------------------------------------------------------------
