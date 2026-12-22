@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest';
+import migrationSql from '../supabase/migrations/20261222000100_init_schema.sql?raw';
+import rpcSql from '../supabase/migrations/20261222000200_rpc_functions.sql?raw';
+import seedSql from '../supabase/seed.sql?raw';
+import sqlTests from '../supabase/tests/rpc_and_rls.test.sql?raw';
+
+describe('Supabase migration schema & security invariants', () => {
+  const tables = [
+    'profiles',
+    'gates',
+    'restaurants',
+    'menu_items',
+    'drop_windows',
+    'fee_tiers',
+    'orders',
+    'order_items',
+    'order_pins',
+  ];
+
+  for (const table of tables) {
+    it(`creates and enables RLS on public.${table}`, () => {
+      expect(migrationSql).toContain(`create table public.${table}`);
+      expect(migrationSql).toContain(`alter table public.${table} enable row level security;`);
+    });
+  }
+
+  it('stores money as integer paise and enforces lock_at = drop_at - 20 minutes', () => {
+    expect(migrationSql).toContain('price_paise integer not null');
+    expect(migrationSql).toContain('fee_paise integer not null');
+    expect(migrationSql).toContain('food_total_paise integer not null');
+    expect(migrationSql).toContain('final_fee_paise integer');
+    expect(migrationSql).toContain('unit_price_paise integer not null');
+    expect(migrationSql).toContain("lock_at = drop_at - interval '20 minutes'");
+    expect(migrationSql).toContain("new.lock_at := new.drop_at - interval '20 minutes';");
+  });
+
+  it('prevents client role changes and direct order mutations', () => {
+    expect(migrationSql).toContain('grant update (name) on public.profiles to authenticated;');
+    expect(migrationSql).toContain('create trigger profiles_prevent_role_change');
+    expect(migrationSql).not.toMatch(/on\s+public\.orders\s+for\s+(insert|update|delete)/i);
+    expect(migrationSql).not.toMatch(/on\s+public\.order_items\s+for\s+(insert|update|delete)/i);
+    expect(migrationSql).not.toMatch(/on\s+public\.order_pins\s+for\s+(insert|update|delete)/i);
+    expect(migrationSql).not.toMatch(/on\s+public\.profiles\s+for\s+insert/i);
+  });
+
+  it('restricts order_pins reads strictly to owning student (not rider/admin)', () => {
+    const pinPolicyMatch = migrationSql.match(
+      /create policy "order_pins_select_student_own_only"[\s\S]*?;/,
+    );
+    expect(pinPolicyMatch).not.toBeNull();
+    const pinPolicy = pinPolicyMatch?.[0] ?? '';
+    expect(pinPolicy).toContain("current_user_role()) = 'student'");
+    expect(pinPolicy).toContain('o.user_id = (select auth.uid())');
+    expect(pinPolicy).not.toContain('rider');
+    expect(pinPolicy).not.toContain('admin');
+  });
+
+  it('creates profiles on signup with student role and generates IST windows', () => {
+    expect(migrationSql).toContain('on auth.users');
+    expect(migrationSql).toContain("values (new.id, v_name, 'student')");
+    expect(migrationSql).toContain("timezone('Asia/Kolkata'");
+    expect(migrationSql).toContain("time '20:30'");
+    expect(migrationSql).toContain("time '21:45'");
+    expect(migrationSql).toContain("time '23:00'");
+    expect(migrationSql).toContain('values (0), (1)');
+  });
+});
+
+describe('Supabase seed data invariants', () => {
+  it('seeds required gates and fee tiers in integer paise', () => {
+    expect(seedSql).toContain("('Hostel-J')");
+    expect(seedSql).toContain("('Hostel-I')");
+    expect(seedSql).toContain("('Main Gate')");
+    expect(seedSql).toContain('(1, 4500)');
+    expect(seedSql).toContain('(5, 2500)');
+    expect(seedSql).toContain('(10, 1000)');
+  });
+
+  it('seeds 3 fake Adityapur restaurants in one cluster and 15 items priced Rs 99..180', () => {
+    const restaurantMatches = seedSql.match(/\(Demo\)', 'adityapur-main', true\)/g) ?? [];
+    expect(restaurantMatches).toHaveLength(3);
+
+    const itemPrices = [...seedSql.matchAll(/\(Demo\)', '[^']+', (\d+), (\d+)\)/g)].map((m) => ({
+      price: Number(m[1]),
+      prep: Number(m[2]),
+    }));
+    expect(itemPrices).toHaveLength(15);
+    for (const item of itemPrices) {
+      expect(Number.isInteger(item.price)).toBe(true);
+      expect(item.price).toBeGreaterThanOrEqual(9900);
+      expect(item.price).toBeLessThanOrEqual(18000);
+      expect(item.prep).toBeGreaterThan(0);
+    }
+    expect(seedSql).toContain('select public.generate_drop_windows(now());');
+  });
+});
+
+describe('Supabase RPC functions & SQL test suite invariants', () => {
+  const rpcs = [
+    'place_order',
+    'cancel_order',
+    'window_stats',
+    'lock_window',
+    'verify_pin',
+    'claim_demo_role',
+  ];
+
+  for (const fn of rpcs) {
+    it(`defines public.${fn} as security definer with auth check and fixed search_path`, () => {
+      const fnMatch = rpcSql.match(
+        new RegExp(`create or replace function public\\.${fn}[\\s\\S]*?\\$\\$;`),
+      );
+      expect(fnMatch).not.toBeNull();
+      const body = fnMatch?.[0] ?? '';
+      expect(body).toContain('security definer');
+      expect(body).toContain('set search_path =');
+      expect(body).toContain('auth.uid()');
+      expect(rpcSql).toContain(`revoke all on function public.${fn}`);
+    });
+  }
+
+  it('stores no demo passcode or hash in the repo and locks down demo_role_secrets', () => {
+    expect(rpcSql).toContain('alter table public.demo_role_secrets enable row level security;');
+    expect(rpcSql).toContain('revoke all on public.demo_role_secrets from public, anon, authenticated;');
+    expect(rpcSql).not.toMatch(/insert\s+into\s+public\.demo_role_secrets/i);
+  });
+
+  it('enforces one active order per user per window and covers all requested SQL tests', () => {
+    expect(rpcSql).toContain('orders_one_active_per_user_window_idx');
+    expect(sqlTests).toContain('begin;');
+    expect(sqlTests).toContain('rollback;');
+    expect(sqlTests).toContain('PASS TEST 1: late order');
+    expect(sqlTests).toContain('PASS TEST 2: forged price');
+    expect(sqlTests).toContain('PASS TEST 3a: fee tiers verified at 4/5/9/10');
+    expect(sqlTests).toContain('PASS TEST 4: PIN RLS');
+    expect(sqlTests).toContain('PASS TEST 5: wrong PIN locks out');
+    expect(sqlTests).toContain('PASS TEST 6: student calling verify_pin');
+  });
+});
