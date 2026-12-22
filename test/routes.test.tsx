@@ -41,13 +41,23 @@ describe('Batch Drop routes', () => {
     expect(html).toContain('nb-shell--accent');
   });
 
-  it.each([
-    { path: '/rider', expected: 'Rider' },
-    { path: '/kitchen', expected: 'Kitchen' },
-    { path: '/economics', expected: 'Economics' },
-  ])('renders $path placeholder with concept prototype label', ({ path, expected }) => {
-    const html = renderRoute(path);
-    expect(html).toContain(expected);
+  it('renders /rider gated screen', () => {
+    const html = renderRoute('/rider');
+    expect(html).toContain('Rider');
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('PINs are never shown');
+  });
+
+  it('renders /kitchen gated screen', () => {
+    const html = renderRoute('/kitchen');
+    expect(html).toContain('Kitchen');
+    expect(html).toContain('Concept prototype');
+    expect(html).toContain('Delivery PINs are never shown');
+  });
+
+  it('renders /economics placeholder with concept prototype label', () => {
+    const html = renderRoute('/economics');
+    expect(html).toContain('Economics');
     expect(html).toContain('Concept prototype');
     expect(html).toContain('Demo data');
     expect(html).toContain('Simulated payments');

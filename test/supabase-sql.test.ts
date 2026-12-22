@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import migrationSql from '../supabase/migrations/20261222000100_init_schema.sql?raw';
 import rpcSql from '../supabase/migrations/20261222000200_rpc_functions.sql?raw';
 import realtimeSql from '../supabase/migrations/20261222000300_realtime_window_counts.sql?raw';
+import opsSql from '../supabase/migrations/20261222000400_ops_and_arrival_alert.sql?raw';
 import seedSql from '../supabase/seed.sql?raw';
 import sqlTests from '../supabase/tests/rpc_and_rls.test.sql?raw';
 
@@ -150,5 +151,32 @@ describe('Supabase RPC functions & SQL test suite invariants', () => {
     expect(payload).toContain("'order_count'");
     expect(payload).toContain("'current_fee_paise'");
     expect(payload).not.toMatch(/user_id|order_id|'pin'|'name'/i);
+  });
+
+  it('keeps order_pins completely out of get_window_manifest and PII out of send_arrival_alert', () => {
+    const manifestMatch = opsSql.match(
+      /create or replace function public\.get_window_manifest[\s\S]*?\$\$;/,
+    );
+    expect(manifestMatch).not.toBeNull();
+    const manifestBody = manifestMatch?.[0] ?? '';
+    expect(manifestBody).toContain('security definer');
+    expect(manifestBody).toContain('set search_path =');
+    expect(manifestBody).toContain('auth.uid()');
+    expect(manifestBody).toContain("('rider', 'admin')");
+    expect(manifestBody).not.toMatch(/from\s+public\.order_pins|join\s+public\.order_pins/i);
+    expect(manifestBody).not.toContain("'pin'");
+
+    const alertMatch = opsSql.match(
+      /create or replace function public\.send_arrival_alert[\s\S]*?\$\$;/,
+    );
+    expect(alertMatch).not.toBeNull();
+    const alertBody = alertMatch?.[0] ?? '';
+    expect(alertBody).toContain('security definer');
+    expect(alertBody).toContain('realtime.send(');
+    expect(alertBody).toContain("'window-alerts'");
+    expect(alertBody).toContain("'arriving_soon'");
+    const payloadMatch = alertBody.match(/v_payload := jsonb_build_object\([\s\S]*?\);/);
+    const payload = payloadMatch?.[0] ?? '';
+    expect(payload).not.toMatch(/user_id|order_id|'pin'|student/i);
   });
 });

@@ -18,6 +18,7 @@ import { formatCountdown, formatDropTimeIst, formatRupees } from '../lib/format'
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { DropWindow, FeeTier, Gate } from '../lib/types';
 import { useWindowStats } from '../lib/useWindowStats';
+import { useArrivalAlerts } from '../lib/useArrivalAlerts';
 
 const MORE_LINKS = [
   { path: '/menu', label: 'Menu (demo data)' },
@@ -151,6 +152,15 @@ export function HomePage() {
 
   const windowIds = useMemo(() => gateWindows.map((w) => w.id), [gateWindows]);
   const { statsByWindow, realtimeMode } = useWindowStats(windowIds, Boolean(session?.user));
+  const alertsByWindow = useArrivalAlerts(windowIds);
+
+  const activeOrderAlerts = useMemo(
+    () =>
+      Object.entries(myOrderByWindow)
+        .filter(([winId]) => Boolean(alertsByWindow[winId]))
+        .map(([winId, orderId]) => ({ alert: alertsByWindow[winId]!, orderId })),
+    [alertsByWindow, myOrderByWindow],
+  );
 
   const maxFeeLabel = useMemo(() => {
     const maxPaise = tiers.length > 0 ? Math.max(...tiers.map((t) => t.fee_paise)) : 4500;
@@ -180,6 +190,20 @@ export function HomePage() {
         <div className="bd-notice" role="note">
           NIT Jamshedpur pooled drops · Demo data · Payments are simulated
         </div>
+
+        {activeOrderAlerts.map(({ alert, orderId }) => (
+          <div key={alert.window_id} className="bd-arrival-banner" role="alert">
+            <div>
+              <strong>
+                Rider arriving at {alert.gate_name} in {alert.eta_minutes} minutes!
+              </strong>
+              <div style={{ fontSize: 12 }}>Have your 4-digit PIN ready.</div>
+            </div>
+            <Link to={`/order/${orderId}`} className="nb-btn nb-btn--secondary">
+              Open PIN
+            </Link>
+          </div>
+        ))}
 
         {/* Greeting & auth status */}
         <BrutalCard className="bd-stack">

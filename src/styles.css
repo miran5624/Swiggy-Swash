@@ -1037,6 +1037,40 @@ a.nb-pill:active {
   flex-wrap: wrap;
 }
 
+.bd-meter-fill--emerald {
+  background: var(--accent-emerald);
+}
+
+.bd-bag-btn {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--ink-black);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bd-bag-btn:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.bd-arrival-banner {
+  background: var(--accent-emerald);
+  color: #ffffff;
+  border: 2px solid var(--ink-black);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

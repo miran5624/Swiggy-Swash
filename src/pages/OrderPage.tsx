@@ -23,6 +23,7 @@ import {
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { DropWindow, FeeTier, Gate, OrderItemRow, OrderRecord } from '../lib/types';
 import { useWindowStats } from '../lib/useWindowStats';
+import { useArrivalAlerts } from '../lib/useArrivalAlerts';
 
 export function OrderPage() {
   const { id } = useParams();
@@ -117,6 +118,8 @@ export function OrderPage() {
 
   const statsIds = useMemo(() => (dropWindow ? [dropWindow.id] : []), [dropWindow]);
   const { statsByWindow, realtimeMode } = useWindowStats(statsIds, Boolean(session?.user));
+  const alertsByWindow = useArrivalAlerts(statsIds);
+  const arrivalAlert = dropWindow ? alertsByWindow[dropWindow.id] : undefined;
   const stats = dropWindow ? statsByWindow[dropWindow.id] : undefined;
 
   // When live broadcast shows window locked while order still thinks placed, refresh order to pick up final_fee_paise
@@ -209,6 +212,18 @@ export function OrderPage() {
           </BrutalCard>
         ) : (
           <>
+            {arrivalAlert && order.status !== 'delivered' && order.status !== 'cancelled' && (
+              <div className="bd-arrival-banner" role="alert">
+                <div>
+                  <strong>
+                    Rider arriving at {arrivalAlert.gate_name} in {arrivalAlert.eta_minutes}{' '}
+                    minutes!
+                  </strong>
+                  <div style={{ fontSize: 12 }}>Show your 4-digit PIN below at the gate.</div>
+                </div>
+              </div>
+            )}
+
             {/* Status & PIN card */}
             <BrutalCard className="bd-stack">
               <div className="bd-status-bar">
