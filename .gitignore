@@ -16,3 +16,9 @@ reference/
 *.log
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+reference/
+.env
+.env.*
+!.env.example
